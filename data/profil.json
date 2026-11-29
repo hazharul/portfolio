@@ -19,8 +19,7 @@
   "photo": "assets/uploads/photo.jpg",
   "cv_pdf": {
     "fr": "assets/uploads/CV-Azharul-HOQUE.pdf",
-    "en": "assets/uploads/CV-Azharul-HOQUE.pdf",
-    "auto": true
+    "en": ""
   },
   "ville": {
     "fr": "Villepinte (93) · Île-de-France",

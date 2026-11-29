@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 18h41';
+  const BUILD = '29/11 20h07';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -160,7 +160,6 @@
 
   const SECTIONS = [
     { id: 'accueil', label: 'Tableau de bord', icon: 'home' },
-    { id: 'assistant', label: 'Assistant IA', icon: 'spark', desc: 'Demandez une modification en langage naturel : l’IA la prépare, vous validez.' },
     { grp: 'Contenu' },
     {
       id: 'profil', label: 'Profil et coordonnées', icon: 'user', desc: 'Nom, présentation, photo, CV, contact et ce que vous recherchez.',
@@ -374,56 +373,9 @@
   function ensureId(item, prefix) { if (item && !item.id) { item.id = newId(prefix); S.newIds.add(item.id); } return item && item.id; }
   const FILES = SECTIONS.filter(s => s.fields).map(s => s.id);
 
-  /* ---------- Traduction automatique FR -> EN ----------
-     1) Claude (qualité professionnelle) si une clé Claude est enregistrée sur cet appareil ;
-     2) sinon, une traduction automatique de base. Aucun serveur n'est nécessaire. */
-  const CLAUDE_KEY = 'portfolio-claude-key';
-  const getClaudeKey = () => { try { return localStorage.getItem(CLAUDE_KEY) || ''; } catch (e) { return ''; } };
-  const TR = { busy: 0, warned: false };
-  const TR_SYSTEM = `You are a professional translator who specialises in CVs, LinkedIn profiles and portfolios for engineering students.
-You translate French text from the personal portfolio website of a French industrial-engineering apprentice into natural, fluent English that a native-speaking recruiter would find polished and idiomatic.
-Rules:
-- Write the way a native English speaker writes a CV: concise, active, professional. Never translate word for word; never sound machine-translated.
-- Keep the same meaning, tone and level of detail. Do not add or remove information.
-- CV bullet points stay bullet-style phrases, without a full stop unless the source has one.
-- Keep proper nouns, company and school names, brand and product names and acronyms (L'Oréal, ESIEE Paris, Université Gustave Eiffel, 5S, Lean, SST, PIX...). Translate GMAO as CMMS.
-- French qualifications: keep the French name and add a short English gloss only where a recruiter would not understand it, e.g. "BTS (2-year technical degree)".
-- Dates: English month abbreviations (Jan, Feb, Mar...).
-- Keep **double-asterisk** markers around the same words and keep line breaks.
-- If a text is already English, a number, or untranslatable, return it unchanged.
-- Return exactly one translation per input text, in the same order.`;
-  async function claudeTranslate(texts, key) {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-beta': 'server-side-fallback-2026-07-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-        'content-type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-5-5',
-        max_tokens: 16000,
-        fallbacks: 'default',
-        system: TR_SYSTEM,
-        output_config: {
-          effort: 'low',
-          format: { type: 'json_schema', schema: { type: 'object', properties: { translations: { type: 'array', items: { type: 'string' } } }, required: ['translations'], additionalProperties: false } }
-        },
-        messages: [{ role: 'user', content: `Translate each French text in this JSON array into English. Answer with {"translations": [...]} containing exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}` }]
-      })
-    });
-    if (!res.ok) {
-      let m = ''; try { m = (await res.json()).error.message; } catch (e) {}
-      throw Object.assign(new Error('Claude ' + res.status + (m ? ' – ' + m : '')), { status: res.status });
-    }
-    const r = await res.json();
-    if (r.stop_reason === 'refusal') throw new Error('Claude a refusé cette traduction');
-    const out = JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join('')).translations;
-    if (!Array.isArray(out) || out.length !== texts.length) throw new Error('réponse Claude incomplète');
-    return out;
-  }
+  /* ---------- Traduction automatique FR -> EN (gratuite, sans clé) ----------
+     1) le traducteur intégré à Chrome (sur l'appareil) ; 2) sinon une traduction automatique de base. */
+  const TR = { busy: 0 };
   async function basicTranslate(text) {
     const prot = text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=en&dt=t&q=' + encodeURIComponent(prot));
@@ -431,77 +383,26 @@ Rules:
     const j = await res.json();
     return (j[0] || []).map(x => x[0]).join('').replace(/<\s*b\s*>\s*/gi, '**').replace(/\s*<\s*\/\s*b\s*>/gi, '**');
   }
-  /* Fournisseurs d'IA : Gemini (clé gratuite Google) ou Claude (payant), clés gardées dans ce navigateur */
-  const GEMINI_KEY = 'portfolio-gemini-key';
-  const getGeminiKey = () => { try { return localStorage.getItem(GEMINI_KEY) || ''; } catch (e) { return ''; } };
-  const aiProvider = () => getClaudeKey() ? 'claude' : getGeminiKey() ? 'gemini' : null;
-  const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-  let geminiModel = null;
-  async function geminiJSON(system, msgs, key) {
-    const models = geminiModel ? [geminiModel] : GEMINI_MODELS;
-    let lastErr;
-    for (const m of models) {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents: msgs.map(x => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [{ text: x.text }] })),
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-        })
-      });
-      if (res.status === 404) { lastErr = new Error('modèle ' + m + ' indisponible'); continue; }
-      if (!res.ok) {
-        let msg = ''; try { msg = (await res.json()).error.message; } catch (e) {}
-        throw Object.assign(new Error('Gemini ' + res.status + (msg ? ' – ' + msg : '')), { status: res.status });
-      }
-      geminiModel = m;
-      const r = await res.json();
-      const txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
-      if (!txt) throw new Error('réponse Gemini vide');
-      return JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-    }
-    throw lastErr || new Error('aucun modèle Gemini disponible');
-  }
-  async function claudeJSON(system, msgs, key, schema) {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-opus-5-5', max_tokens: 16000, fallbacks: 'default', system,
-        output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
-        messages: msgs.map(x => ({ role: x.role, content: x.text }))
-      })
-    });
-    if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) {} throw Object.assign(new Error('Claude ' + res.status + (m ? ' – ' + m : '')), { status: res.status }); }
-    const r = await res.json();
-    if (r.stop_reason === 'refusal') throw new Error('Claude a refusé cette demande');
-    return JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join(''));
-  }
-  async function geminiTranslate(texts, key) {
-    const r = await geminiJSON(TR_SYSTEM + '\nAnswer only with JSON: {"translations": ["...", ...]}.', [{ role: 'user', text: `Translate each French text in this JSON array into English. Return exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}` }], key);
-    if (!Array.isArray(r.translations) || r.translations.length !== texts.length) throw new Error('réponse Gemini incomplète');
-    return r.translations;
-  }
   /* Traducteur intégré à Chrome : gratuit, sur l'appareil, sans clé */
-  let chromeTr = null;
+  let chromeTr = null, chromeOff = false;
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
   async function chromeTranslate(texts) {
-    if (!('Translator' in self)) throw new Error('traducteur Chrome absent');
-    if (!chromeTr) {
-      const av = await self.Translator.availability({ sourceLanguage: 'fr', targetLanguage: 'en' });
-      if (av === 'unavailable') throw new Error('traducteur Chrome indisponible');
-      chromeTr = await self.Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en' });
-    }
-    const out = [];
-    for (const t of texts) out.push(await chromeTr.translate(t));
-    return out;
+    if (chromeOff || !('Translator' in self)) throw new Error('traducteur Chrome absent');
+    try {
+      if (!chromeTr) {
+        /* On ne l'utilise que s'il est déjà installé : sinon Chrome devrait d'abord télécharger un modèle. */
+        const av = await withTimeout(self.Translator.availability({ sourceLanguage: 'fr', targetLanguage: 'en' }), 3000);
+        if (av !== 'available') throw new Error('traducteur Chrome non installé (' + av + ')');
+        chromeTr = await withTimeout(self.Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en' }), 5000);
+      }
+      const out = [];
+      for (const t of texts) out.push(await withTimeout(chromeTr.translate(t), 8000));
+      return out;
+    } catch (e) { chromeOff = true; throw e; }
   }
+  if ('Translator' in self) chromeTranslate([]).catch(() => {});   /* vérifié dès l'ouverture */
   async function translateTexts(texts) {
-    const ck = getClaudeKey(), gk = getGeminiKey();
-    const chunks = async fn => { const out = []; for (let i = 0; i < texts.length; i += 60) out.push(...await fn(texts.slice(i, i + 60))); return out; };
-    if (ck) { try { return await chunks(t => claudeTranslate(t, ck)); } catch (e) { toast('Claude indisponible (' + e.message + ') : autre traducteur utilisé.', 6000); } }
-    if (gk) { try { return await chunks(t => geminiTranslate(t, gk)); } catch (e) { toast('Gemini indisponible (' + e.message + ') : autre traducteur utilisé.', 6000); } }
-    try { return await chromeTranslate(texts); } catch (e) { /* on passe à la traduction de base */ }
-    if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée. Pour un meilleur anglais, ajoutez une clé Gemini gratuite dans « Réglages IA » (tableau de bord).', 7000); }
+    try { return await chromeTranslate(texts); } catch (e) { /* traduction de base */ }
     const out = new Array(texts.length);
     let next = 0;
     await Promise.all(Array.from({ length: Math.min(4, texts.length) }, async () => {
@@ -513,7 +414,7 @@ Rules:
   const isStale = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.stale);
   function allTexts() { const jobs = []; for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(S.files[f].data, f, jobs); return jobs; }
   function refreshTrCount() {
-    if (!els.trBtn) return;
+    if (!els.trBtn) return;   /* (bouton retiré) */
     const n = allTexts().filter(j => isStale(j.obj[j.k])).length;
     els.trBtn.querySelector('.count').textContent = n || '';
     els.trBtn.classList.toggle('has', n > 0);
@@ -690,142 +591,6 @@ Rules:
     setTimeout(() => inp.focus(), 50);
   }
 
-  /* ---------- Assistant IA ----------
-     L'IA reçoit vos données (data/*.json) et votre demande, et renvoie une réponse + une liste
-     d'opérations. Rien n'est modifié tant que vous n'avez pas cliqué sur « Appliquer » ;
-     rien n'est en ligne tant que vous n'avez pas cliqué sur « Publier ». */
-  S.chat = S.chat || [];
-  const AGENT_SCHEMA = {
-    type: 'object', additionalProperties: false, required: ['reply', 'operations'],
-    properties: {
-      reply: { type: 'string' },
-      operations: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['file', 'op', 'path', 'value_json', 'summary'],
-        properties: { file: { type: 'string' }, op: { type: 'string', enum: ['set', 'append', 'insert', 'remove'] }, path: { type: 'array', items: { type: 'string' } }, value_json: { type: 'string' }, summary: { type: 'string' } } } }
-    }
-  };
-  function agentSystem() {
-    const data = {};
-    for (const f of FILES) if (S.files[f]) data[f] = S.files[f].data;
-    const today = new Date().toISOString().slice(0, 10);
-    return `Tu es l'assistant de l'espace d'administration du portfolio professionnel bilingue (FR/EN) d'un apprenti ingénieur en génie industriel. Date du jour : ${today}.
-Tu réponds toujours en français, de façon brève et claire. Tu peux : modifier les données à la demande, et donner des conseils pour rendre le portfolio plus convaincant pour les recruteurs.
-
-DONNÉES ACTUELLES (un objet JSON par fichier) :
-${JSON.stringify(data)}
-
-FORMAT DES DONNÉES :
-- Textes bilingues : {"fr": "...", "en": "..."}. Quand tu écris ou modifies un texte, remplis TOUJOURS fr ET en (anglais naturel et professionnel de CV, pas mot à mot) et ajoute "auto": true.
-- Dates : {"mois": 1-12 ou "", "annee": "2025"}. "en_cours": true pour un poste ou une formation en cours.
-- Identifiants : les éléments de experiences, formations, projets et certifications ont un "id" (préfixes e-, f-, p-, c-). Un nouvel élément doit avoir un id nouveau et unique avec le bon préfixe (ex. "c-" suivi de 6 caractères hexadécimaux).
-- Liens : experiences[].formation_id ; projets[].experience_id, projets[].formation_id, projets[].entreprise (texte) ; certifications[].experience_id, certifications[].formation_id, certifications[].expiration (date, facultative).
-- Contrats (experiences[].contrat) : ${Object.keys(C.contrats).join(', ')}.
-- Un nouvel élément doit avoir les mêmes champs que les éléments existants du même fichier, avec "masque": false.
-
-OPÉRATIONS (champ "operations") :
-- {"file": nom du fichier, "op": "set" | "append" | "insert" | "remove", "path": chemin depuis la racine du fichier (clés et indices, ex. ["items", 0, "poste"]), "value_json": la valeur encodée en chaîne JSON ("" pour remove), "summary": une phrase en français qui décrit le changement}.
-- set : remplace la valeur au chemin. append : ajoute value à la fin du tableau situé au chemin. insert : insère value à l'indice indiqué par le dernier élément du chemin. remove : supprime l'élément au chemin.
-- Ne touche qu'à ce qui est demandé. Si la demande est ambiguë ou qu'il manque une information essentielle, n'invente pas : pose la question dans "reply" et renvoie "operations": [].
-- Pour un simple conseil ou une question, renvoie "operations": [].
-
-Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`;
-  }
-  async function askAgent(text) {
-    const p = aiProvider();
-    if (!p) throw new Error('Ajoutez d’abord une clé IA (Gemini gratuite) dans le tableau de bord, partie « Réglages IA ».');
-    const history = S.chat.filter(m => m.role === 'user' || m.role === 'assistant').slice(-10).map(m => ({ role: m.role, text: m.role === 'assistant' ? JSON.stringify({ reply: m.text, operations: (m.ops || []).map(o => ({ summary: o.summary })) }) : m.text }));
-    const msgs = [...history, { role: 'user', text }];
-    const r = p === 'claude' ? await claudeJSON(agentSystem(), msgs, getClaudeKey(), AGENT_SCHEMA) : await geminiJSON(agentSystem(), msgs, getGeminiKey());
-    return { reply: String(r.reply || ''), ops: Array.isArray(r.operations) ? r.operations : [] };
-  }
-  function applyOps(ops) {
-    const snapshot = {};
-    const touched = new Set();
-    for (const o of ops) {
-      if (!FILES.includes(o.file) || !S.files[o.file]) throw new Error('fichier inconnu : ' + o.file);
-      if (!snapshot[o.file]) snapshot[o.file] = JSON.stringify(S.files[o.file].data);
-    }
-    try {
-      for (const o of ops) {
-        const path = Array.isArray(o.path) ? o.path : [];
-        let val; if (o.op !== 'remove') { try { val = JSON.parse(o.value_json); } catch (e) { throw new Error('valeur illisible pour « ' + o.summary + ' »'); } }
-        let node = S.files[o.file].data;
-        const walk = o.op === 'append' ? path : path.slice(0, -1);
-        walk.forEach((k0, i) => {
-          const k = Array.isArray(node) ? Number(k0) : k0;
-          if (node[k] === undefined || node[k] === null) node[k] = (o.op === 'append' && i === walk.length - 1) ? [] : {};
-          node = node[k];
-        });
-        const last0 = o.op === 'append' ? null : path[path.length - 1];
-        const last = Array.isArray(node) ? Number(last0) : last0;
-        if (o.op === 'set') { if (val && typeof val === 'object' && isT(val) && 'fr' in val && !('auto' in val)) val.auto = true; node[last] = val; }
-        else if (o.op === 'append') { if (!Array.isArray(node)) throw new Error('« ' + o.summary + ' » : la cible n’est pas une liste'); node.push(val); }
-        else if (o.op === 'insert') { if (!Array.isArray(node)) throw new Error('« ' + o.summary + ' » : la cible n’est pas une liste'); node.splice(Number(last), 0, val); }
-        else if (o.op === 'remove') { const gone = node[last]; if (Array.isArray(node)) node.splice(last, 1); else delete node[last]; if (gone && typeof gone === 'object' && gone.id) unlinkAll(gone.id); }
-        if (val && typeof val === 'object' && !Array.isArray(val) && LINK[o.file] && !val.id && (o.op === 'append' || o.op === 'insert')) ensureId(val, LINK[o.file].prefix);
-        touched.add(o.file);
-      }
-    } catch (e) {
-      for (const [f, js] of Object.entries(snapshot)) S.files[f].data = JSON.parse(js);
-      throw e;
-    }
-    touched.forEach(f => touch(f));
-    refreshTrCount();
-    return snapshot;
-  }
-  function assistantView() {
-    const wrap = h('div', { class: 'chat-page' });
-    const p = aiProvider();
-    if (!p) wrap.append(h('div', { class: 'lang-note', html: icon('spark') + '<span>Pour activer l’assistant, ajoutez une <b>clé Gemini gratuite</b> dans le tableau de bord (partie « Réglages IA ») : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → « Create API key ».</span>' }));
-    const log = h('div', { class: 'chat-log' });
-    const drawLog = () => {
-      log.replaceChildren();
-      if (!S.chat.length) log.append(h('div', { class: 'chat-empty' },
-        h('b', {}, 'Que voulez-vous modifier ?'),
-        h('p', {}, 'L’assistant prépare les changements en français et en anglais. Vous les vérifiez, puis vous cliquez sur « Appliquer » et « Publier ».'),
-        h('div', { class: 'chat-ex' }, [
-          'Ajoute une certification SST obtenue en mars 2025, valable 2 ans, liée au BTS',
-          'Reformule les missions de mon apprentissage d’ingénieur pour qu’elles soient plus percutantes',
-          'Ajoute la compétence « AMDEC » dans la catégorie Techniques',
-          'Que devrais-je améliorer pour décrocher une alternance ?'
-        ].map(x => h('button', { type: 'button', class: 'chip-ex', onclick: () => { ta.value = x; ta.focus(); } }, x)))));
-      for (const m of S.chat) {
-        const b = h('div', { class: 'msg ' + m.role });
-        b.append(h('div', { class: 'bubble' }, m.text));
-        if (m.ops && m.ops.length) {
-          const st = m.state || 'pending';
-          b.append(h('div', { class: 'ops' },
-            h('div', { class: 'ops-h' }, st === 'applied' ? '✅ Modifications appliquées (pensez à « Publier »)' : st === 'undone' ? '↩️ Modifications annulées' : st === 'error' ? '❌ ' + m.err : '📝 Modifications proposées :'),
-            h('ul', {}, m.ops.map(o => h('li', {}, o.summary || (o.op + ' ' + o.file)))),
-            st === 'pending' ? h('div', { class: 'ops-act' },
-              h('button', { class: 'btn pri sm', type: 'button', onclick: () => { try { m.snapshot = applyOps(m.ops); m.state = 'applied'; } catch (e) { m.state = 'error'; m.err = e.message; } drawLog(); } }, 'Appliquer'),
-              h('button', { class: 'btn sm', type: 'button', onclick: () => { m.state = 'undone'; drawLog(); } }, 'Ignorer')) : null,
-            st === 'applied' ? h('div', { class: 'ops-act' },
-              h('button', { class: 'btn sm', type: 'button', html: icon('undo') + '<span>Annuler ces modifications</span>', onclick: () => { for (const [f, js] of Object.entries(m.snapshot || {})) { S.files[f].data = JSON.parse(js); touch(f); } m.state = 'undone'; refreshTrCount(); drawLog(); } })) : null));
-        }
-        log.append(b);
-      }
-      log.scrollTop = log.scrollHeight;
-    };
-    const ta = h('textarea', { class: 'inp chat-in', rows: 2, placeholder: p ? 'Écrivez votre demande… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)' : 'Ajoutez d’abord une clé IA dans le tableau de bord', disabled: !p });
-    const sendBtn = h('button', { class: 'btn pri', type: 'button', html: icon('send') + '<span>Envoyer</span>', disabled: !p });
-    const send = async () => {
-      const text = ta.value.trim(); if (!text) return;
-      ta.value = ''; S.chat.push({ role: 'user', text });
-      const wait = { role: 'assistant', text: '…', thinking: true }; S.chat.push(wait); drawLog();
-      sendBtn.disabled = true;
-      try { const r = await askAgent(text); Object.assign(wait, { text: r.reply || 'C’est prêt.', ops: r.ops, thinking: false }); }
-      catch (e) { Object.assign(wait, { text: '❌ ' + e.message, thinking: false, role: 'assistant' }); }
-      sendBtn.disabled = false; drawLog(); ta.focus();
-    };
-    sendBtn.addEventListener('click', send);
-    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
-    drawLog();
-    wrap.append(h('div', { class: 'chat' }, log, h('div', { class: 'chat-bar' }, ta, sendBtn),
-      h('div', { class: 'hint', style: 'margin-top:6px' }, 'IA : ' + (p === 'claude' ? 'Claude' : p === 'gemini' ? 'Google Gemini (gratuit)' : 'aucune') + '. Vérifiez toujours les modifications proposées avant de les appliquer.')));
-    if (p) setTimeout(() => ta.focus(), 50);
-    return wrap;
-  }
-
   /* ---------- Démarrage ---------- */
   async function boot() {
     if (!S.token) { showLogin(); return; }
@@ -866,18 +631,15 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
 
     const status = h('span', { class: 'status' }, h('i'), 'Tout est publié');
     const pub = h('button', { class: 'btn pri', type: 'button', html: icon('rocket') + '<span>Publier</span>', onclick: publish, disabled: true });
-    const langBox = h('div', { class: 'lang', role: 'group', 'aria-label': 'Langue modifiée' },
-      ...['fr', 'en'].map(l => h('button', { type: 'button', 'data-l': l, class: S.lang === l ? 'on' : '', onclick: () => setLang(l), html: (l === 'fr' ? '🇫🇷 FR' : '🇬🇧 EN') })));
     const title = h('h1');
     const top = h('header', { class: 'top' },
       h('button', { class: 'icon-btn menu-btn', type: 'button', html: icon('menu'), 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }),
-      title, status, langBox,
-      (els.trBtn = h('button', { class: 'btn tr-btn', type: 'button', html: icon('globe') + '<span>Traduire en anglais</span><b class="count"></b>', onclick: e => translateAll(e.currentTarget) })),
+      title, status,
       h('a', { class: 'btn', href: CFG.site, target: '_blank', rel: 'noopener', html: icon('ext') + '<span>Voir le site</span>', onclick: e => { e.currentTarget.href = CFG.site + '?lang=' + S.lang; } }),
       pub);
     const content = h('div', { class: 'content' });
     app.replaceChildren(h('div', { class: 'layout' }, side, h('main', { class: 'main' }, top, content)));
-    els = { side, nav, status, pub, title, content, langBox, trBtn: els.trBtn };
+    els = { side, nav, status, pub, title, content };
     side.addEventListener('click', e => { if (e.target.closest('.side-nav button')) side.classList.remove('open'); });
     renderView();
     refreshTrCount();
@@ -926,7 +688,7 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     const sec = SEC[S.view];
     els.title.innerHTML = icon(sec.icon) + '<span></span>';
     els.title.lastChild.textContent = sec.label;
-    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : S.view === 'liaisons' ? linksView() : S.view === 'assistant' ? assistantView() : sectionForm(sec));
+    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : S.view === 'liaisons' ? linksView() : sectionForm(sec));
     if (S.view === 'liaisons') requestAnimationFrame(() => S.drawLinks && S.drawLinks());
     updateStatus();
   }
@@ -940,48 +702,13 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
         h('p', {}, 'Choisissez une rubrique à modifier. Vos changements ne sont visibles sur le site qu’après avoir cliqué sur « Publier ».'))));
     const cards = h('div', { class: 'cards' });
     for (const s of SECTIONS) {
-      if (!s.fields && s.id !== 'liaisons' && s.id !== 'assistant') continue;
+      if (!s.fields && s.id !== 'liaisons') continue;
       cards.append(h('button', { type: 'button', class: 'qcard', onclick: () => go(s.id) },
         h('span', { class: 'ic', html: icon(s.icon) }),
         h('span', {}, h('b', {}, s.label), h('small', {}, s.desc))));
     }
     wrap.append(cards);
-    wrap.append(translationSettings());
     return wrap;
-  }
-
-  function translationSettings() {
-    const box = h('section', { class: 'panel', style: 'margin-top:22px' });
-    const keyRow = (label, storage, ph, test, help) => {
-      const has = (() => { try { return !!localStorage.getItem(storage); } catch (e) { return false; } })();
-      const inp = h('input', { class: 'inp', type: 'password', placeholder: has ? 'Clé enregistrée sur cet appareil ✓' : ph, autocomplete: 'off', spellcheck: 'false' });
-      const msg = h('div', { class: 'hint' });
-      const save = async () => {
-        const v = inp.value.trim(); if (!v) { msg.textContent = 'Collez d’abord la clé.'; return; }
-        msg.textContent = 'Test de la clé…';
-        try { const out = await test(v); try { localStorage.setItem(storage, v); } catch (e) {} msg.textContent = '✅ Clé enregistrée sur cet appareil. Test : « ' + out + ' »'; inp.value = ''; inp.placeholder = 'Clé enregistrée sur cet appareil ✓'; }
-        catch (e) { msg.textContent = '❌ ' + e.message; }
-      };
-      return h('div', { class: 'ai-key' }, h('label', {}, label), help,
-        h('div', { class: 'skill-add', style: 'grid-template-columns:1fr auto auto' }, inp,
-          h('button', { class: 'btn pri', type: 'button', onclick: save }, 'Enregistrer'),
-          has ? h('button', { class: 'btn danger', type: 'button', onclick: () => { try { localStorage.removeItem(storage); } catch (e) {} renderView(); } }, 'Retirer') : null),
-        msg);
-    };
-    const chromeOk = 'Translator' in self;
-    const p = aiProvider();
-    box.append(
-      h('div', { class: 'panel-h' }, h('h2', {}, '🤖 Réglages IA (assistant et traduction)'),
-        h('small', {}, p === 'claude' ? 'Claude actif' : p === 'gemini' ? 'Gemini actif (gratuit)' : chromeOk ? 'Traducteur Chrome (gratuit)' : 'Traduction de base')),
-      h('div', { class: 'panel-b' },
-        h('p', { style: 'margin:0 0 14px;color:#334155;line-height:1.5' },
-          'L’assistant IA et la traduction automatique utilisent une IA. La solution gratuite : une clé Google Gemini (compte Google, sans carte bancaire). Les clés restent uniquement dans ce navigateur. ',
-          chromeOk ? 'Sans clé, la traduction utilise le traducteur intégré à Chrome (gratuit), mais l’assistant a besoin d’une clé.' : 'Sans clé, seule une traduction de base est possible et l’assistant est désactivé.'),
-        keyRow('Clé Gemini — gratuite, recommandée', GEMINI_KEY, 'AIza…', async v => (await geminiTranslate(['Apprenti technicien de maintenance'], v))[0],
-          h('div', { class: 'hint', html: 'Créez-la en 1 minute sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → « Create API key ». Version gratuite : quotas limités mais largement suffisants ; Google peut utiliser les échanges pour améliorer ses modèles (n’y mettez rien de confidentiel).' })),
-        keyRow('Clé Claude — payante, facultative (meilleure qualité)', CLAUDE_KEY, 'sk-ant-…', async v => (await claudeTranslate(['Apprenti technicien de maintenance'], v))[0],
-          h('div', { class: 'hint' }, 'Sur console.anthropic.com → API Keys (avec un peu de crédit). Si elle est présente, elle est utilisée en priorité.'))));
-    return box;
   }
 
   function sectionForm(sec) {
@@ -990,7 +717,7 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     const wrap = h('div');
     const hasT = JSON.stringify(sec.fields, (k, v) => typeof v === 'function' ? undefined : v).includes('"t":1');
     if (hasT) {
-      wrap.append(h('div', { class: 'lang-note', html: icon('globe') + `<span>Vous modifiez la version <b>${S.lang === 'fr' ? 'française' : 'anglaise'}</b>. Les champs marqués <b>${S.lang.toUpperCase()}</b> changent selon la langue ; les autres sont communs aux deux. Changez de langue en haut à droite.</span>` }));
+      wrap.append(h('div', { class: 'lang-note', html: icon('globe') + '<span><b>À gauche le français, à droite l’anglais.</b> Quand vous écrivez en français, l’anglais est proposé automatiquement ; corrigez-le si vous voulez. Si vous changez le français après avoir corrigé l’anglais à la main, l’anglais est signalé « à mettre à jour ».</span>' }));
     }
     if (sec.explain) wrap.append(statsExplain(data));
     const simple = sec.fields.filter(f => !['list', 'group'].includes(f.type) && !f.panel);
@@ -1151,7 +878,50 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
   }
 
   /* ---------- Champs ---------- */
+  /* Étiquette d'état de la version anglaise */
+  function enBadge(t) {
+    if (!t) return [];
+    const has = t.fr && String(t.fr).trim();
+    if (has && !t.en) return [h('span', { class: 't miss' }, TR.busy ? 'traduction…' : 'à traduire')];
+    if (t.stale) return [h('span', { class: 't stale', title: 'Le français a changé : vérifiez la version anglaise.' }, '⚠ à mettre à jour')];
+    if (t.auto && t.en) return [h('span', { class: 't auto', title: 'Proposée automatiquement. Si vous la modifiez, elle ne sera plus remplacée.' }, 'proposée auto')];
+    return [];
+  }
+  /* Un texte bilingue : français à gauche, anglais proposé à droite (modifiable) */
+  function dualText(f, obj, file, onChange, multiline) {
+    if (!isT(obj[f.k])) obj[f.k] = { fr: obj[f.k] ?? '', en: '' };
+    const cur = () => obj[f.k];
+    const mk = ph => multiline ? h('textarea', { class: 'inp', rows: 4, placeholder: ph }) : h('input', { class: 'inp', type: 'text', placeholder: ph });
+    const fr = mk(f.ph || ''), en = mk('Traduction anglaise proposée automatiquement');
+    fr.value = cur().fr || ''; en.value = cur().en || '';
+    const badge = h('span', { class: 'badge-slot' });
+    const upd = () => {
+      const t = cur();
+      if (document.activeElement !== en) en.value = t.en || '';
+      en.classList.toggle('auto-tr', !!(t.auto && t.en));
+      en.classList.toggle('stale-tr', !!t.stale || !!(t.fr && String(t.fr).trim() && !t.en));
+      badge.replaceChildren(...enBadge(t));
+    };
+    fr.addEventListener('input', () => { cur().fr = fr.value; afterTextEdit(obj, f.k); upd(); touch(file); onChange(f); });
+    en.addEventListener('input', () => { cur().en = en.value; delete cur().auto; delete cur().stale; upd(); touch(file); onChange(f); });
+    upd(); S.badges.add(upd);
+    return h('div', { class: 'f full dual-f' }, h('label', {}, f.l),
+      h('div', { class: 'dual' },
+        h('div', { class: 'dual-col' }, h('span', { class: 'lng' }, '🇫🇷 Français'), fr),
+        h('div', { class: 'dual-col' }, h('span', { class: 'lng' }, '🇬🇧 English', badge), en)),
+      f.hint ? h('div', { class: 'hint' }, f.hint) : null);
+  }
+
   function field(f, obj, file, onChange = () => {}) {
+    if (f.t && (!f.type || f.type === 'textarea')) return dualText(f, obj, file, onChange, f.type === 'textarea');
+    if (f.t && (f.type === 'file' || f.type === 'image')) {
+      const changed2 = () => { touch(file); onChange(f); };
+      return h('div', { class: 'f full dual-f' }, h('label', {}, f.l),
+        h('div', { class: 'dual' },
+          h('div', { class: 'dual-col' }, h('span', { class: 'lng' }, '🇫🇷 Français'), fileCtrl(f, obj, file, changed2, 'fr')),
+          h('div', { class: 'dual-col' }, h('span', { class: 'lng' }, '🇬🇧 English'), fileCtrl(f, obj, file, changed2, 'en'))),
+        f.hint ? h('div', { class: 'hint' }, f.hint) : null);
+    }
     const id = 'f' + Math.random().toString(36).slice(2, 9);
     const badgeSlot = h('span', { class: 'badge-slot' });
     const updBadge = () => {
@@ -1283,14 +1053,16 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     }
   }
 
-  function fileCtrl(f, obj, file, changed) {
+  function fileCtrl(f, obj, file, changed, lang = 'fr') {
     const isImg = f.type === 'image';
     const box = h('div', { class: 'file' });
+    const getF = () => { const v = obj[f.k]; return f.t ? (isT(v) ? (v[lang] || '') : (lang === 'fr' ? (v || '') : '')) : (isT(v) ? v.fr : (v || '')); };
+    const setF = val => { if (!f.t) { obj[f.k] = val; return; } if (!isT(obj[f.k])) obj[f.k] = { fr: obj[f.k] || '', en: '' }; obj[f.k][lang] = val; };
     const draw = () => {
-      const val = getV(obj, f.k, f.t);
+      const val = getF();
       const thumb = h('div', { class: 'thumb' });
       if (val && isImg) thumb.append(h('img', { src: photoSrc(val), alt: '' })); else thumb.innerHTML = icon(isImg ? 'upload' : 'pdf');
-      const fallback = f.t && S.lang === 'en' && !val && frOf(obj[f.k]) ? 'Le fichier français sera utilisé.' : 'Aucun fichier';
+      const fallback = f.t && lang === 'en' && !val && frOf(obj[f.k]) ? 'Le fichier français sera utilisé.' : 'Aucun fichier';
       const meta = h('div', { class: 'meta' }, h('b', {}, val ? val.split('/').pop() : fallback), val ? (S.uploads.has(val) ? 'Nouveau fichier : envoyé à la publication' : 'Fichier en ligne') : (isImg ? 'JPG, PNG ou WebP' : 'PDF'));
       const input = h('input', { type: 'file', accept: f.accept || (isImg ? 'image/jpeg,image/png,image/webp' : '*/*'), style: 'display:none' });
       input.addEventListener('change', async () => {
@@ -1301,12 +1073,12 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
         const path = `assets/uploads/${Date.now()}-${safe}`;
         S.uploads.set(path, String(dataUrl).split(',')[1]);
         S.previews.set(path, dataUrl);
-        setV(obj, f.k, f.t, path);
+        setF(path);
         changed(); updateStatus(); draw();
       });
       box.replaceChildren(thumb, meta,
         h('button', { type: 'button', class: 'btn sm', html: icon('upload') + '<span>' + (val ? 'Remplacer' : 'Choisir') + '</span>', onclick: () => input.click() }),
-        val ? iconBtn('trash', 'Retirer', () => { setV(obj, f.k, f.t, ''); changed(); draw(); }, 'del') : null,
+        val ? iconBtn('trash', 'Retirer', () => { setF(''); changed(); draw(); }, 'del') : null,
         input);
     };
     draw();
@@ -1320,26 +1092,37 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     const draw = (focusIdx) => {
       box.replaceChildren();
       arr.forEach((v, i) => {
-        const inp = h('input', { class: 'inp', placeholder: f.t && S.lang === 'en' && frOf(v) ? 'FR : ' + frOf(v) : '' });
-        inp.value = f.t ? (isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : '')) : frOf(v);
-        if (f.t && S.lang === 'en' && isT(v) && v.auto) inp.classList.add('auto-tr');
-        if (f.t && isT(v) && (v.stale || (v.fr && v.fr.trim() && !v.en))) inp.classList.add('stale-tr');
-        inp.addEventListener('input', () => {
-          if (f.t) { if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' }; arr[i][S.lang] = inp.value; afterTextEdit(arr, i); inp.classList.remove('auto-tr'); } else arr[i] = inp.value;
-          touch(file);
-        });
+        const inp = h('input', { class: 'inp', placeholder: f.t ? 'Français' : '' });
+        inp.value = frOf(v);
+        let enInp = null;
+        if (f.t) {
+          if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' };
+          const it = arr[i];
+          enInp = h('input', { class: 'inp en', placeholder: 'English (proposé automatiquement)' });
+          const upd = () => {
+            if (document.activeElement !== enInp) enInp.value = it.en || '';
+            enInp.classList.toggle('auto-tr', !!(it.auto && it.en));
+            enInp.classList.toggle('stale-tr', !!it.stale || !!(it.fr && String(it.fr).trim() && !it.en));
+            enInp.title = it.stale ? 'Le français a changé : vérifiez l’anglais.' : it.auto ? 'Proposée automatiquement' : '';
+          };
+          inp.addEventListener('input', () => { it.fr = inp.value; afterTextEdit(arr, i); upd(); touch(file); });
+          enInp.addEventListener('input', () => { it.en = enInp.value; delete it.auto; delete it.stale; upd(); touch(file); });
+          upd(); S.badges.add(upd);
+        } else {
+          inp.addEventListener('input', () => { arr[i] = inp.value; touch(file); });
+        }
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); arr.splice(i + 1, 0, f.t ? { fr: '', en: '' } : ''); touch(file); draw(i + 1); } });
         const u = iconBtn('up', 'Monter', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; touch(file); draw(); });
         const dn = iconBtn('down', 'Descendre', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; touch(file); draw(); });
         u.disabled = i === 0; dn.disabled = i === arr.length - 1;
-        box.append(h('div', { class: 'srow' }, inp, h('div', { class: 'ord' }, u, dn), iconBtn('trash', 'Supprimer', () => { arr.splice(i, 1); touch(file); draw(); }, 'del')));
+        box.append(h('div', { class: 'srow' + (f.t ? ' dual-row' : '') }, inp, enInp, h('div', { class: 'ord' }, u, dn), iconBtn('trash', 'Supprimer', () => { arr.splice(i, 1); touch(file); draw(); }, 'del')));
         if (focusIdx === i) setTimeout(() => inp.focus(), 0);
       });
       box.append(h('button', { type: 'button', class: 'btn add sm', html: icon('plus') + '<span>' + (f.add || 'Ajouter') + '</span>', onclick: () => { arr.push(f.t ? { fr: '', en: '' } : ''); touch(file); draw(arr.length - 1); } }));
     };
     draw();
     if (f.panel) return box;
-    return h('div', { class: 'f full' }, h('label', {}, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null), box,
+    return h('div', { class: 'f full' }, h('label', {}, f.l, f.t ? h('span', { class: 'lng-pair' }, '🇫🇷 Français · 🇬🇧 English') : null), box,
       h('div', { class: 'hint' }, f.hint || 'Astuce : appuyez sur Entrée pour ajouter une ligne.'));
   }
 
@@ -1354,15 +1137,17 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     const draw = () => {
       const chips = h('div', { class: 'chips-ed' });
       arr.forEach((v, i) => {
-        const label = T(v) || frOf(v);
-        const missing = isT(v) && !v[S.lang];
+        const label = frOf(v);
+        const missing = isT(v) && v.fr && !v.en;
         chips.append(h('span', { class: 'chip-ed' + (missing ? ' missing' : ''), title: missing ? 'Traduction manquante : cliquez pour l’écrire' : 'Cliquez pour modifier' },
           h('button', { type: 'button', class: 'chip-txt', onclick: () => {
-            const nv = prompt(`Compétence (${S.lang.toUpperCase()})`, isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : ''));
-            if (nv === null) return;
             if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' };
-            arr[i][S.lang] = nv.trim(); afterTextEdit(arr, i); touch(file); draw();
-          } }, missing ? (frOf(v) + ' ⚠') : label),
+            const nf = prompt('Compétence en français', arr[i].fr || ''); if (nf === null) return;
+            if (nf.trim() !== arr[i].fr) { arr[i].fr = nf.trim(); afterTextEdit(arr, i); }
+            const ne = prompt('Compétence en anglais (proposée automatiquement, modifiable)', arr[i].en || ''); 
+            if (ne !== null && ne.trim() !== (arr[i].en || '')) { arr[i].en = ne.trim(); delete arr[i].auto; delete arr[i].stale; }
+            touch(file); draw();
+          } }, label, h('em', { class: 'chip-en' }, missing ? 'à traduire' : (isT(v) ? v.en : ''))),
           h('button', { type: 'button', class: 'chip-x', title: 'Retirer', 'aria-label': 'Retirer', onclick: () => { arr.splice(i, 1); touch(file); draw(); } }, '×')));
       });
       if (!arr.length) chips.append(h('span', { class: 'hint' }, 'Aucune compétence dans cette catégorie.'));
@@ -1374,7 +1159,7 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
         const item = known ? { fr: known.fr, en: known.en } : { fr: S.lang === 'fr' ? v : '', en: S.lang === 'en' ? v : '' };
         if (arr.some(x => (frOf(x) || '').toLowerCase() === item.fr.toLowerCase() && item.fr)) { toast('Cette compétence est déjà dans la liste.'); inp.value = ''; return; }
         arr.push(item); touch(file); draw();
-        if (!known && S.lang === 'fr') { item.auto = true; item.en = ''; scheduleTr(arr, arr.length - 1); }
+        if (!known) { item.auto = true; item.en = ''; scheduleTr(arr, arr.length - 1); }
         setTimeout(() => box.querySelector('input.inp')?.focus(), 0);
       };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
@@ -1387,7 +1172,7 @@ Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`
     };
     draw();
     return h('div', { class: 'f full' }, h('label', {}, f.l),
-      box, h('div', { class: 'hint' }, 'Choisissez dans la liste (la traduction anglaise est ajoutée toute seule) ou tapez une compétence puis Entrée. Cliquez sur une étiquette pour la modifier.'));
+      box, h('div', { class: 'hint' }, 'Choisissez dans la liste ou tapez une compétence en français puis Entrée : l’anglais (en gris) est ajouté tout seul. Cliquez sur une étiquette pour modifier le français ou l’anglais.'));
   }
 
   function newItem(f) {

@@ -280,3 +280,20 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .chat-in{min-height:46px;max-height:160px;resize:vertical}
 @media (max-width:900px){.msg{max-width:95%}.chat{height:calc(100vh - 220px)}}
 .chat > .hint{padding:0 14px 12px;margin-top:0 !important}
+
+/* ---------- Français / anglais côte à côte ---------- */
+.content{max-width:1320px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dual-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lng{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.lng-pair{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px}
+.lng .t{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px}
+.lng .t.auto{background:var(--ok-soft);color:var(--ok)}
+.lng .t.stale{background:var(--warn-soft);color:var(--warn)}
+.lng .t.miss{background:#eef2f8;color:var(--muted)}
+.dual-col .inp.en,.dual-col:last-child .inp{background:#fbfcfe}
+.srow.dual-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px}
+.srow.dual-row .inp.en{background:#fbfcfe}
+.chip-ed .chip-en{font-style:normal;font-weight:400;color:#6b7fa8;margin-left:6px;font-size:12px}
+.chip-ed.missing .chip-en{color:var(--warn)}
+@media (max-width:900px){.dual{grid-template-columns:1fr}.srow.dual-row{grid-template-columns:1fr auto auto}.srow.dual-row .inp.en{grid-column:1;grid-row:2}}
