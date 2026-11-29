@@ -3,27 +3,28 @@
   "nom": "HOQUE",
   "badge": {
     "fr": "Apprenti ingénieur · ESIEE Paris · L'OREAL",
-    "en": "Engineering apprentice · ESIEE Paris – UGE",
+    "en": "Apprentice engineer · ESIEE Paris · L’OREAL",
     "auto": true
   },
   "titre": {
     "fr": "Apprenti ingénieur ",
-    "en": "Industrial Engineering apprentice",
+    "en": "Apprentice engineer",
     "auto": true
   },
   "accroche": {
     "fr": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
-    "en": "Industrial Engineering apprentice specialising in **Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong interest in continuous improvement, equipment reliability and workstation ergonomics.",
+    "en": "Apprentice engineer in **Industrial Engineering – Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong taste for continuous improvement, the reliability of installations and the ergonomics of workstations.",
     "auto": true
   },
   "photo": "assets/uploads/photo.jpg",
   "cv_pdf": {
     "fr": "assets/uploads/CV-Azharul-HOQUE.pdf",
-    "en": ""
+    "en": "assets/uploads/CV-Azharul-HOQUE.pdf",
+    "auto": true
   },
   "ville": {
     "fr": "Villepinte (93) · Île-de-France",
-    "en": "Villepinte (93) · Île-de-France, France",
+    "en": "Villepinte (93) · Île-de-France",
     "auto": true
   },
   "disponibilite": {
@@ -33,7 +34,7 @@
   },
   "permis": {
     "fr": "Permis B",
-    "en": "Driving licence (B)",
+    "en": "B license",
     "auto": true
   },
   "email": "azharul.hoque@edu.esiee.fr",
@@ -44,12 +45,12 @@
     "afficher": true,
     "poste": {
       "fr": "Stage – Ingénieur Génie Industriel",
-      "en": "Apprenticeship – Industrial Engineering",
+      "en": "Internship – Industrial Engineering Engineer",
       "auto": true
     },
     "duree": {
       "fr": "6 mois · 2026 – 2029",
-      "en": "36 months · 2026 – 2029",
+      "en": "6 months · 2026 – 2029",
       "auto": true
     },
     "rythme": {
@@ -63,7 +64,7 @@
     },
     "zone": {
       "fr": "Étranger",
-      "en": "Île-de-France (Paris area)",
+      "en": "Stranger",
       "auto": true
     }
   }
