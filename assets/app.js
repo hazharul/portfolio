@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en', openRole: 'Cliquez sur une expérience pour voir les projets menés'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en', openRole: 'Cliquez sur une expérience pour voir les projets menés', openEdu: 'Cliquez sur une formation pour voir le détail', linksCount: 'Éléments liés'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until', openRole: 'Select a role to see the projects behind it'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until', openRole: 'Select a role to see the projects behind it', openEdu: 'Select a programme to see the details', linksCount: 'Linked items'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -237,21 +237,30 @@
         const s = D.formations || {};
         const items = C.sortRecent(shown(s.items), 'debut', 'fin');
         if (!items.length) return '';
-        return head(s, t('formations')) + `<div class="timeline">${items.map(f => {
-          const tags = [f.apprentissage ? tag(t('apprentissage')) : '', f.obtenu ? tag(tr(f.badge) || t('obtenu'), 'ok') : (tr(f.badge) ? tag(tr(f.badge)) : '')].join('');
-          return `<article class="tl-item"><div class="tl-dot${f.en_cours ? ' cur' : ''}"></div>
-            <div class="card tl-card">
-              <div class="tl-top">
-                <div class="logo edu">${svg(ICONS.cap)}</div>
-                <div class="tl-title"><h3>${esc(tr(f.diplome))}</h3><div class="org">${esc([tr(f.etablissement), f.lieu].filter(Boolean).join(' · '))}</div></div>
-                <div class="tl-side">${datePill(C.fmtRange(f.debut, f.fin, false, lang), f.en_cours)}${f.en_cours ? tag(t('current'), 'cur') : ''}</div>
-              </div>
-              ${tags ? `<div class="tags">${tags}</div>` : ''}
+        /* Même affichage que les expériences : un clic plie / déplie (la plus récente est ouverte). */
+        return head(s, t('formations')) + `<p class="acc-hint">${t('openEdu')}</p><div class="acc">${items.map((f, i) => {
+          const tags = [f.apprentissage ? tag(t('apprentissage')) : '', f.obtenu ? tag(tr(f.badge) || t('obtenu'), 'ok') : (tr(f.badge) ? tag(tr(f.badge)) : ''), f.en_cours ? tag(t('current'), 'cur') : ''].join('');
+          const exps = expsByForm[f.id] || [], projs = projsByForm[f.id] || [], certs = certsByForm[f.id] || [];
+          const open = i === 0;
+          const pid = 'edu-' + (f.id || i);
+          const n = exps.length + projs.length + certs.length;
+          return `<article class="acc-item${open ? ' open' : ''}${f.en_cours ? ' cur' : ''}">
+            <button class="acc-head" type="button" aria-expanded="${open}" aria-controls="${pid}">
+              <span class="logo edu">${svg(ICONS.cap)}</span>
+              <span class="acc-title"><b>${esc(tr(f.diplome))}</b>
+                <small>${esc([tr(f.etablissement), f.lieu].filter(Boolean).join(' · '))}</small></span>
+              <span class="acc-meta">${datePill(C.fmtRange(f.debut, f.fin, false, lang), f.en_cours)}
+                ${n ? `<span class="acc-count" title="${t('linksCount')}">${svg(ICONS.link)}${n}</span>` : ''}</span>
+              <span class="acc-sign" aria-hidden="true"></span>
+            </button>
+            <div class="acc-body" id="${pid}"><div class="acc-inner">
+              ${tags ? `<div class="tags" style="margin-top:0">${tags}</div>` : ''}
               ${tr(f.details) ? `<p class="ctx">${esc(tr(f.details))}</p>` : ''}
-              ${linkLine('case', t('linkedExp'), (expsByForm[f.id] || []).map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
-              ${linkLine('tool', t('projectsLinked'), (projsByForm[f.id] || []).map(projA))}
-              ${linkLine('award', t('certsLinked'), (certsByForm[f.id] || []).map(certA))}
-            </div></article>`;
+              ${linkLine('case', t('linkedExp'), exps.map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
+              ${linkLine('tool', t('projectsLinked'), projs.map(projA))}
+              ${linkLine('award', t('certsLinked'), certs.map(certA))}
+            </div></div>
+          </article>`;
         }).join('')}</div>`;
       } },
       certifications: { html: () => {
