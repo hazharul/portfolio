@@ -9,7 +9,6 @@
   },
   "items": [
     {
-      "annee": "2026",
       "titre": {
         "fr": "Formation 3D",
         "en": "3D training"
@@ -17,10 +16,18 @@
       "organisme": {
         "fr": "HAVA 3D Academy (L'Oréal)",
         "en": "HAVA 3D Academy (L'Oréal)"
-      }
+      },
+      "date": {
+        "mois": "",
+        "annee": "2026"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     },
     {
-      "annee": "2025",
       "titre": {
         "fr": "Habilitation électrique BR – B1V – B2 – B2V",
         "en": "Electrical clearance BR – B1V – B2 – B2V"
@@ -28,10 +35,18 @@
       "organisme": {
         "fr": "Lycée Robert Schuman",
         "en": "Lycée Robert Schuman"
-      }
+      },
+      "date": {
+        "mois": "",
+        "annee": "2025"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     },
     {
-      "annee": "2025",
       "titre": {
         "fr": "Sauveteur Secouriste du Travail (SST)",
         "en": "Workplace First Aid (SST)"
@@ -39,10 +54,18 @@
       "organisme": {
         "fr": "Lycée Robert Schuman",
         "en": "Lycée Robert Schuman"
-      }
+      },
+      "date": {
+        "mois": "",
+        "annee": "2025"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     },
     {
-      "annee": "2024",
       "titre": {
         "fr": "Certification PIX",
         "en": "PIX certification"
@@ -50,7 +73,16 @@
       "organisme": {
         "fr": "Compétences numériques",
         "en": "Digital skills"
-      }
+      },
+      "date": {
+        "mois": "",
+        "annee": "2024"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     }
   ],
   "langues": [

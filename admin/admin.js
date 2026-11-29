@@ -38,6 +38,9 @@
     menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     pdf: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',
+    sort: '<path d="M3 6h13M3 12h9M3 18h5"/><path d="m17 15 3 3 3-3M20 18V6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M14 4c3-1 6 0 6 0s1 3 0 6l-7 7-6-6Z"/><circle cx="15" cy="9" r="1.5"/>'
   };
   const GH = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
@@ -95,18 +98,25 @@
   };
 
   /* ---------- Schéma des formulaires ---------- */
+  const C = window.CATALOG;
   const HEAD = [
     { k: 'titre', l: 'Titre de la section', t: 1 },
     { k: 'sous_titre', l: 'Sous-titre', t: 1 }
   ];
-  const range = (a, b) => [a, b].filter(Boolean).join(' – ');
-  const SECTION_NAMES = { chiffres: 'Chiffres clés', experiences: 'Expériences', projets: 'Projets', competences: 'Compétences', formations: 'Formation', certifications: 'Certifications, langues, intérêts', contact: 'Contact' };
+  const rangeOf = it => C.fmtRange(it.debut, it.fin, it.en_cours, S.lang);
+  const contractOf = it => it.contrat && it.contrat !== 'autre' ? C.contrats[it.contrat][S.lang] : '';
+  const SECTION_NAMES = {
+    recherche: 'Ce que je recherche', chiffres: 'Chiffres clés', experiences: 'Expériences', projets: 'Projets',
+    competences: 'Compétences', formations: 'Formation', certifications: 'Certifications, langues, intérêts',
+    libres: 'Sections libres', contact: 'Contact'
+  };
+  const YEARS = { min: 1990, max: 2045 };
 
   const SECTIONS = [
     { id: 'accueil', label: 'Tableau de bord', icon: 'home' },
     { grp: 'Contenu' },
     {
-      id: 'profil', label: 'Profil et coordonnées', icon: 'user', desc: 'Nom, présentation, photo, CV et moyens de contact.',
+      id: 'profil', label: 'Profil et coordonnées', icon: 'user', desc: 'Nom, présentation, photo, CV, contact et ce que vous recherchez.',
       fields: [
         { k: 'prenom', l: 'Prénom' },
         { k: 'nom', l: 'Nom' },
@@ -119,55 +129,75 @@
         { k: 'disponibilite', l: 'Disponibilité', t: 1, ph: 'Ex. : Apprentissage 2026 – 2029' },
         { k: 'permis', l: 'Permis', t: 1 },
         { k: 'email', l: 'E-mail', type: 'email' },
-        { k: 'telephone', l: 'Téléphone', ph: '+33 7 00 00 00 00', hint: 'Laissez vide pour ne pas l’afficher.' },
-        { k: 'linkedin', l: 'Lien LinkedIn', type: 'url' },
+        { k: 'telephone', l: 'Téléphone', type: 'tel', ph: '06 12 34 56 78', hint: 'Tapez votre numéro comme vous voulez : il est mis au bon format automatiquement. Laissez vide pour ne pas l’afficher.' },
+        { k: 'linkedin', l: 'Lien LinkedIn', type: 'url', ph: 'https://www.linkedin.com/in/…' },
         {
-          k: 'autres_liens', l: 'Autres liens (GitHub, site web…)', type: 'list', add: 'Ajouter un lien', empty: 'Aucun lien pour le moment.',
-          sum: i => [T(i.libelle) || 'Nouveau lien', i.url],
-          fields: [{ k: 'libelle', l: 'Texte du bouton', t: 1 }, { k: 'url', l: 'Adresse (https://…)', type: 'url' }]
+          k: 'recherche', l: 'Ce que je recherche (encart pour les recruteurs)', type: 'group',
+          hint: 'Un encart bien visible en haut de votre page qui dit aux recruteurs ce que vous cherchez. C’est l’un des éléments qui fait le plus la différence.',
+          fields: [
+            { k: 'afficher', l: 'Afficher cet encart', type: 'toggle', def: true, full: 1 },
+            { k: 'poste', l: 'Poste ou contrat recherché', t: 1, full: 1, ph: 'Ex. : Contrat d’apprentissage – Ingénieur Génie Industriel' },
+            { k: 'duree', l: 'Durée et dates', t: 1, ph: 'Ex. : 36 mois · 2026 – 2029' },
+            { k: 'rythme', l: 'Rythme école / entreprise', t: 1, ph: 'Ex. : 3 semaines entreprise / 1 semaine école' },
+            { k: 'domaines', l: 'Domaines qui m’intéressent', t: 1, full: 1, ph: 'Ex. : Maintenance, amélioration continue, supply chain' },
+            { k: 'zone', l: 'Zone géographique', t: 1, ph: 'Ex. : Île-de-France' }
+          ]
+        },
+        {
+          k: 'autres_liens', l: 'Autres liens (GitHub, site web…)', type: 'list', add: 'Ajouter un lien', empty: 'Aucun autre lien pour le moment.',
+          sum: i => [T(i.libelle) || (C.liens[i.type] || C.liens.autre)[S.lang], i.url],
+          fields: [
+            { k: 'type', l: 'Type de lien', type: 'select', options: Object.entries(C.liens).map(([k, v]) => [k, v.fr]) },
+            { k: 'url', l: 'Adresse (https://…)', type: 'url' },
+            { k: 'libelle', l: 'Texte du bouton (facultatif)', t: 1, full: 1, hint: 'Vide = le nom du type de lien.' }
+          ]
         }
       ]
     },
     {
-      id: 'chiffres', label: 'Chiffres clés', icon: 'chart', desc: 'Les encadrés affichés sous la présentation.',
+      id: 'chiffres', label: 'Chiffres clés', icon: 'chart', desc: 'Les petits encadrés « chiffre + texte » sous votre présentation.',
+      explain: 1,
       fields: [{
-        k: 'items', l: 'Chiffres clés', type: 'list', add: 'Ajouter un chiffre clé', empty: 'Aucun chiffre clé : l’encadré est masqué sur le site.',
-        sum: i => [T(i.valeur) || 'Nouveau chiffre', T(i.libelle)],
-        fields: [{ k: 'valeur', l: 'Valeur (en grand)', t: 1, ph: 'Ex. : 2 ans' }, { k: 'libelle', l: 'Texte en dessous', t: 1, ph: 'Ex. : d’apprentissage chez L’Oréal' }]
+        k: 'items', l: 'Encadrés', type: 'list', add: 'Ajouter un encadré', empty: 'Aucun encadré : rien ne s’affiche sur le site.',
+        sum: i => [T(i.valeur) || 'Nouvel encadré', T(i.libelle)],
+        fields: [{ k: 'valeur', l: 'Ce qui s’écrit en grand', t: 1, ph: 'Ex. : 2 ans' }, { k: 'libelle', l: 'Le petit texte en dessous', t: 1, ph: 'Ex. : d’apprentissage chez L’Oréal' }]
       }]
     },
     {
-      id: 'experiences', label: 'Expériences', icon: 'brief', desc: 'Postes, stages et emplois, avec vos missions.',
+      id: 'experiences', label: 'Expériences', icon: 'brief', desc: 'Postes, stages, alternances et jobs, avec vos missions.',
       fields: [...HEAD, {
-        k: 'items', l: 'Expériences', type: 'list', add: 'Ajouter une expérience',
-        sum: i => [T(i.poste) || 'Nouvelle expérience', [T(i.entreprise), range(T(i.debut), T(i.fin))].filter(Boolean).join(' · ')],
+        k: 'items', l: 'Expériences', type: 'list', add: 'Ajouter une expérience', auto: ['debut', 'fin'], hideable: 1,
+        sum: i => [T(i.poste) || 'Nouvelle expérience', [T(i.entreprise), contractOf(i), rangeOf(i)].filter(Boolean).join(' · ')],
         fields: [
-          { k: 'poste', l: 'Poste', t: 1 },
+          { k: 'poste', l: 'Poste', t: 1, ph: 'Ex. : Technicien de maintenance' },
           { k: 'entreprise', l: 'Entreprise', t: 1 },
+          { k: 'contrat', l: 'Type de contrat', type: 'contract' },
+          { k: 'precision', l: 'Précision (facultatif)', t: 1, ph: 'Ex. : BTS MS, 2 mois…' },
           { k: 'lieu', l: 'Ville' },
-          { k: 'type', l: 'Type de contrat', t: 1, ph: 'Ex. : Apprentissage, Stage, CDD' },
-          { k: 'debut', l: 'Début', t: 1, ph: 'Ex. : Sept. 2024' },
-          { k: 'fin', l: 'Fin', t: 1, ph: 'Ex. : Août 2026 ou Aujourd’hui' },
-          { k: 'missions', l: 'Missions et réalisations', type: 'strings', t: 1, full: 1, add: 'Ajouter une mission' }
+          { k: 'en_cours', l: 'J’occupe ce poste actuellement', type: 'toggle', def: false, redraw: 1 },
+          { k: 'debut', l: 'Date de début', type: 'monthyear' },
+          { k: 'fin', l: 'Date de fin', type: 'monthyear', showIf: it => !it.en_cours },
+          { k: 'missions', l: 'Missions et réalisations', type: 'strings', t: 1, full: 1, add: 'Ajouter une mission', hint: 'Conseil : commencez par un verbe d’action et donnez un résultat chiffré si possible (ex. « Réduit de 20 % les arrêts de la ligne 3 »).' }
         ]
       }]
     },
     {
       id: 'projets', label: 'Projets', icon: 'tool', desc: 'Vos réalisations et projets industriels.',
       fields: [...HEAD, {
-        k: 'items', l: 'Projets', type: 'list', add: 'Ajouter un projet',
-        sum: i => [T(i.titre) || 'Nouveau projet', T(i.annee)],
+        k: 'items', l: 'Projets', type: 'list', add: 'Ajouter un projet', hideable: 1,
+        sum: i => [T(i.titre) || 'Nouveau projet', i.annee],
         fields: [
           { k: 'titre', l: 'Titre du projet', t: 1, full: 1 },
-          { k: 'annee', l: 'Année' },
+          { k: 'annee', l: 'Année', type: 'year' },
           {
             k: 'icone', l: 'Icône', type: 'select', options: [
               ['engrenage', 'Engrenage'], ['convoyeur', 'Convoyeur'], ['camera', 'Caméra'], ['graphique', 'Graphique'],
               ['outil', 'Outil'], ['usine', 'Usine'], ['logistique', 'Logistique'], ['ampoule', 'Idée']]
           },
-          { k: 'description', l: 'Description courte', type: 'textarea', t: 1, full: 1 },
-          { k: 'image', l: 'Image (remplace l’icône)', type: 'image', full: 1 },
-          { k: 'points', l: 'Points clés', type: 'strings', t: 1, full: 1, add: 'Ajouter un point clé' }
+          { k: 'description', l: 'Contexte (facultatif)', type: 'textarea', t: 1, full: 1, ph: 'Le problème de départ, en une ou deux phrases.' },
+          { k: 'points', l: 'Ce que j’ai fait', type: 'strings', t: 1, full: 1, add: 'Ajouter une action' },
+          { k: 'resultat', l: 'Résultat / impact (facultatif)', t: 1, full: 1, ph: 'Ex. : –30 % d’erreurs de contrôle, poste accessible à 4 opérateurs' },
+          { k: 'image', l: 'Image (remplace l’icône)', type: 'image', full: 1 }
         ]
       }]
     },
@@ -177,25 +207,27 @@
         k: 'groupes', l: 'Catégories de compétences', type: 'list', add: 'Ajouter une catégorie',
         sum: i => [T(i.titre) || 'Nouvelle catégorie', (i.items || []).length + ' compétence(s)'],
         fields: [
-          { k: 'titre', l: 'Nom de la catégorie', t: 1, full: 1 },
-          { k: 'items', l: 'Compétences', type: 'strings', t: 1, full: 1, add: 'Ajouter une compétence' }
+          { k: 'titre', l: 'Nom de la catégorie', t: 1, full: 1, ph: 'Ex. : Techniques, Outils, Savoir-être' },
+          { k: 'items', l: 'Compétences', type: 'skills', full: 1 }
         ]
       }]
     },
     {
       id: 'formations', label: 'Formation', icon: 'cap', desc: 'Diplômes, écoles et formations.',
       fields: [...HEAD, {
-        k: 'items', l: 'Diplômes et formations', type: 'list', add: 'Ajouter une formation',
-        sum: i => [T(i.diplome) || 'Nouvelle formation', [T(i.etablissement), range(T(i.debut), T(i.fin))].filter(Boolean).join(' · ')],
+        k: 'items', l: 'Diplômes et formations', type: 'list', add: 'Ajouter une formation', auto: ['debut', 'fin'], hideable: 1,
+        sum: i => [T(i.diplome) || 'Nouvelle formation', [T(i.etablissement), i.apprentissage ? C.contrats.apprentissage[S.lang] : '', rangeOf(i)].filter(Boolean).join(' · ')],
         fields: [
           { k: 'diplome', l: 'Diplôme / formation', t: 1, full: 1 },
           { k: 'etablissement', l: 'Établissement' },
           { k: 'lieu', l: 'Ville' },
-          { k: 'debut', l: 'Début', ph: 'Ex. : 2024' },
-          { k: 'fin', l: 'Fin', ph: 'Ex. : 2026' },
-          { k: 'badge', l: 'Étiquette', t: 1, ph: 'Ex. : Obtenu, Mention Très Bien, En cours' },
-          { k: 'obtenu', l: 'Étiquette en vert (diplôme obtenu)', type: 'toggle' },
-          { k: 'details', l: 'Détails', t: 1, full: 1 }
+          { k: 'apprentissage', l: 'En apprentissage (alternance)', type: 'toggle', def: false },
+          { k: 'en_cours', l: 'Formation en cours', type: 'toggle', def: false },
+          { k: 'debut', l: 'Date de début', type: 'monthyear' },
+          { k: 'fin', l: 'Date de fin (ou fin prévue)', type: 'monthyear' },
+          { k: 'obtenu', l: 'Diplôme obtenu', type: 'toggle', def: false },
+          { k: 'badge', l: 'Mention ou étiquette (facultatif)', t: 1, ph: 'Ex. : Mention Très Bien' },
+          { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' }
         ]
       }]
     },
@@ -203,17 +235,43 @@
       id: 'certifications', label: 'Certifications et langues', icon: 'award', desc: 'Certifications, langues et centres d’intérêt.',
       fields: [...HEAD,
         {
-          k: 'items', l: 'Certifications', type: 'list', add: 'Ajouter une certification',
-          sum: i => [T(i.titre) || 'Nouvelle certification', [T(i.annee), T(i.organisme)].filter(Boolean).join(' · ')],
-          fields: [{ k: 'titre', l: 'Intitulé', t: 1, full: 1 }, { k: 'annee', l: 'Année' }, { k: 'organisme', l: 'Organisme', t: 1 }]
+          k: 'items', l: 'Certifications', type: 'list', add: 'Ajouter une certification', auto: ['date', 'date'], hideable: 1,
+          sum: i => [T(i.titre) || 'Nouvelle certification', [C.fmtDate(i.date, S.lang), T(i.organisme)].filter(Boolean).join(' · ')],
+          fields: [
+            { k: 'titre', l: 'Intitulé', t: 1, full: 1 },
+            { k: 'date', l: 'Date d’obtention', type: 'monthyear', hint: 'Le mois est facultatif.' },
+            { k: 'organisme', l: 'Organisme de formation', t: 1 },
+            { k: 'description', l: 'Description (facultatif)', type: 'textarea', t: 1, full: 1 }
+          ]
         },
         {
           k: 'langues', l: 'Langues', type: 'list', add: 'Ajouter une langue',
           sum: i => [T(i.langue) || 'Nouvelle langue', T(i.niveau)],
-          fields: [{ k: 'langue', l: 'Langue', t: 1 }, { k: 'niveau', l: 'Niveau', t: 1 }]
+          fields: [{ k: 'langue', l: 'Langue', t: 1 }, { k: 'niveau', l: 'Niveau', t: 1, ph: 'Ex. : B2, courant, langue maternelle' }]
         },
         { k: 'interets', l: 'Centres d’intérêt', type: 'strings', t: 1, add: 'Ajouter un centre d’intérêt', panel: 1 }
       ]
+    },
+    {
+      id: 'libres', label: 'Sections libres', icon: 'plus', desc: 'Créez vos propres rubriques : bénévolat, associations, sport, prix…',
+      fields: [{
+        k: 'sections', l: 'Mes sections', type: 'list', add: 'Créer une section', hideable: 1, empty: 'Aucune section libre. Cliquez sur « Créer une section » pour en ajouter une.',
+        sum: i => [T(i.titre) || 'Nouvelle section', (i.elements || []).length + ' élément(s)'],
+        fields: [
+          { k: 'titre', l: 'Titre de la section', t: 1, ph: 'Ex. : Engagements associatifs' },
+          { k: 'sous_titre', l: 'Sous-titre (facultatif)', t: 1 },
+          {
+            k: 'elements', l: 'Éléments', type: 'list', add: 'Ajouter un élément', full: 1,
+            sum: i => [T(i.titre) || 'Nouvel élément', T(i.date)],
+            fields: [
+              { k: 'titre', l: 'Titre', t: 1 },
+              { k: 'date', l: 'Date ou période', t: 1, ph: 'Ex. : 2024 – 2025' },
+              { k: 'sous_titre', l: 'Lieu / organisme', t: 1, full: 1 },
+              { k: 'description', l: 'Description', type: 'textarea', t: 1, full: 1 }
+            ]
+          }
+        ]
+      }]
     },
     {
       id: 'contact', label: 'Bloc contact', icon: 'mail', desc: 'Le bloc d’appel au contact en bas de page.',
@@ -225,9 +283,9 @@
       fields: [
         {
           k: 'sections', l: 'Ordre et affichage des sections', type: 'list', add: 'Ajouter une section', noDup: 1,
-          hint: 'Utilisez les flèches pour changer l’ordre. Décochez « Afficher » pour masquer une section.',
+          hint: 'Utilisez les flèches pour changer l’ordre des sections sur la page. Cliquez sur l’œil pour masquer ou afficher une section.',
           sum: i => [SECTION_NAMES[i.section] || i.section || 'Section', i.visible === false ? 'Masquée' : 'Affichée'],
-          hidden: i => i.visible === false,
+          hidden: i => i.visible === false, eyeKey: 'visible',
           fields: [
             { k: 'section', l: 'Section', type: 'select', options: Object.entries(SECTION_NAMES) },
             { k: 'visible', l: 'Afficher sur le site', type: 'toggle', def: true }
@@ -461,36 +519,66 @@
     const file = sec.id;
     const data = S.files[file].data;
     const wrap = h('div');
-    const hasT = JSON.stringify(sec.fields).includes('"t":1');
+    const hasT = JSON.stringify(sec.fields, (k, v) => typeof v === 'function' ? undefined : v).includes('"t":1');
     if (hasT) {
-      wrap.append(h('div', { class: 'lang-note', html: icon('globe') + `<span>Vous modifiez la version <b>${S.lang === 'fr' ? 'française' : 'anglaise'}</b>. Les champs marqués <b>${S.lang.toUpperCase()}</b> changent selon la langue ; les autres sont communs. Changez de langue en haut à droite.</span>` }));
+      wrap.append(h('div', { class: 'lang-note', html: icon('globe') + `<span>Vous modifiez la version <b>${S.lang === 'fr' ? 'française' : 'anglaise'}</b>. Les champs marqués <b>${S.lang.toUpperCase()}</b> changent selon la langue ; les autres sont communs aux deux. Changez de langue en haut à droite.</span>` }));
     }
-    const simple = sec.fields.filter(f => f.type !== 'list' && !f.panel);
-    const blocks = sec.fields.filter(f => f.type === 'list' || f.panel);
+    if (sec.explain) wrap.append(statsExplain(data));
+    const simple = sec.fields.filter(f => !['list', 'group'].includes(f.type) && !f.panel);
+    const blocks = sec.fields.filter(f => ['list', 'group'].includes(f.type) || f.panel);
     if (simple.length) {
-      const grid = h('div', { class: 'grid' }, simple.map(f => field(f, data, file)));
+      const grid = h('div', { class: 'grid' }, simple.map(f => f.type === 'strings' ? stringsField(f, data, file) : field(f, data, file)));
       wrap.append(h('section', { class: 'panel' },
         h('div', { class: 'panel-h' }, h('h2', {}, sec.id === 'mise_en_page' ? 'Style' : (blocks.length ? 'Informations générales' : sec.label))),
         h('div', { class: 'panel-b' }, grid)));
     }
     for (const f of blocks) {
-      if (!Array.isArray(data[f.k])) data[f.k] = [];
-      const count = h('small');
-      const body = f.type === 'list' ? listField(f, data[f.k], file, () => { count.textContent = data[f.k].length + ' élément(s)'; }) : stringsField(f, data, file);
-      if (f.type === 'list') count.textContent = data[f.k].length + ' élément(s)';
+      let body; const count = h('small');
+      if (f.type === 'group') {
+        if (!data[f.k] || typeof data[f.k] !== 'object') data[f.k] = {};
+        body = h('div', { class: 'grid' }, f.fields.map(sf => field(sf, data[f.k], file)));
+      } else if (f.type === 'list') {
+        if (!Array.isArray(data[f.k])) data[f.k] = [];
+        if (f.auto) sortAuto(f, data[f.k]);
+        const setCount = () => { count.textContent = data[f.k].length + ' élément(s)'; };
+        setCount();
+        body = listField(f, data[f.k], file, setCount);
+      } else body = stringsField(f, data, file);
       wrap.append(h('section', { class: 'panel' },
         h('div', { class: 'panel-h' }, h('h2', {}, f.l), count),
-        h('div', { class: 'panel-b' }, f.hint ? h('p', { class: 'hint', style: 'margin:0 0 14px;color:var(--muted)' }, f.hint) : null, body)));
+        h('div', { class: 'panel-b' },
+          f.hint ? h('p', { class: 'hint', style: 'margin:0 0 14px;color:var(--muted)' }, f.hint) : null,
+          f.auto ? h('p', { class: 'auto-note', html: icon('sort') + '<span>Sur le site, cette liste est triée automatiquement <b>du plus récent au plus ancien</b> d’après les dates.</span>' }) : null,
+          body)));
     }
     return wrap;
+  }
+
+  function sortAuto(f, arr) {
+    const sorted = C.sortRecent(arr, f.auto[0], f.auto[1]);
+    arr.splice(0, arr.length, ...sorted);
+  }
+
+  /* Explication + aperçu des « chiffres clés » */
+  function statsExplain(data) {
+    const items = (data.items || []).filter(i => T(i.valeur) || T(i.libelle));
+    const demo = items.length ? items : [{ valeur: '2 ans', libelle: 'd’apprentissage chez L’Oréal' }, { valeur: 'Mention TB', libelle: 'au Bac Pro' }];
+    return h('section', { class: 'panel explain' },
+      h('div', { class: 'panel-b' },
+        h('div', { class: 'explain-txt' },
+          h('h3', {}, 'C’est quoi, les « chiffres clés » ?'),
+          h('p', {}, 'Ce sont les petits encadrés affichés juste sous votre présentation, en haut du site. Chacun met en avant une information forte en un coup d’œil : quelque chose écrit en grand (un chiffre, une mention…) et un petit texte en dessous. Les recruteurs lisent en quelques secondes : ces encadrés résument vos atouts.'),
+          h('p', { class: 'hint' }, 'Exemples : « 2 ans / d’apprentissage chez L’Oréal », « Mention TB / au Bac Pro », « B2V / habilitation électrique ». Mettez-en 3 ou 4, ou aucun pour masquer la zone.')),
+        h('div', { class: 'stats-demo' }, demo.slice(0, 4).map(i => h('div', { class: 'stat-demo' }, h('b', {}, T(i.valeur)), h('small', {}, T(i.libelle))))),
+        h('div', { class: 'hint', style: 'margin-top:8px' }, items.length ? 'Aperçu de vos encadrés actuels.' : 'Exemple d’affichage.')));
   }
 
   /* ---------- Champs ---------- */
   function field(f, obj, file, onChange = () => {}) {
     const id = 'f' + Math.random().toString(36).slice(2, 9);
     const lab = h('label', { for: id }, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null);
-    const wrapF = (ctrl, extra) => h('div', { class: 'f' + (f.full ? ' full' : '') }, lab, ctrl, extra || null, f.hint && f.type !== 'list' ? h('div', { class: 'hint' }, f.hint) : null);
-    const changed = () => { touch(file); onChange(); };
+    const wrapF = (ctrl, extra) => h('div', { class: 'f' + (f.full ? ' full' : '') }, lab, ctrl, extra || null, f.hint && !['list', 'group'].includes(f.type) ? h('div', { class: 'hint' }, f.hint) : null);
+    const changed = () => { touch(file); onChange(f); };
     const ph = f.t && S.lang === 'en' && frOf(obj[f.k]) ? 'FR : ' + frOf(obj[f.k]) : (f.ph || '');
 
     switch (f.type) {
@@ -500,10 +588,13 @@
         ta.addEventListener('input', () => { setV(obj, f.k, f.t, ta.value); changed(); });
         return wrapF(ta);
       }
-      case 'select': {
-        const sel = h('select', { id, class: 'inp' }, f.options.map(([v, l]) => h('option', { value: v }, l)));
-        sel.value = obj[f.k] ?? f.options[0][0];
-        if (obj[f.k] === undefined) obj[f.k] = sel.value;
+      case 'select': case 'contract': {
+        const opts = f.type === 'contract'
+          ? Object.entries(C.contrats).map(([k, v]) => [k, k === 'autre' ? 'Autre (précisez à côté)' : v.fr])
+          : f.options;
+        const sel = h('select', { id, class: 'inp' }, opts.map(([v, l]) => h('option', { value: v }, l)));
+        if (obj[f.k] === undefined || obj[f.k] === '') obj[f.k] = opts[0][0];
+        sel.value = obj[f.k];
         sel.addEventListener('change', () => { obj[f.k] = sel.value; changed(); });
         return wrapF(sel);
       }
@@ -511,8 +602,9 @@
         if (obj[f.k] === undefined && f.def !== undefined) obj[f.k] = f.def;
         const cb = h('input', { type: 'checkbox', id });
         cb.checked = !!obj[f.k];
-        cb.addEventListener('change', () => { obj[f.k] = cb.checked; changed(); });
-        return h('div', { class: 'f' + (f.full ? ' full' : '') }, h('label', {}, f.l), h('label', { class: 'switch' }, cb, h('span', { class: 'tr' }), h('span', {}, 'Oui')));
+        const txt = h('span', {}, cb.checked ? 'Oui' : 'Non');
+        cb.addEventListener('change', () => { obj[f.k] = cb.checked; txt.textContent = cb.checked ? 'Oui' : 'Non'; changed(); });
+        return h('div', { class: 'f' + (f.full ? ' full' : '') }, h('label', { for: id }, f.l), h('label', { class: 'switch' }, cb, h('span', { class: 'tr' }), txt), f.hint ? h('div', { class: 'hint' }, f.hint) : null);
       }
       case 'color': {
         const c = h('input', { type: 'color', id });
@@ -522,11 +614,38 @@
         tx.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(tx.value)) { obj[f.k] = tx.value; c.value = tx.value; changed(); } });
         return wrapF(h('div', { class: 'color' }, c, tx));
       }
-      case 'number': {
-        const n = h('input', { type: 'number', id, class: 'inp', min: f.min, max: f.max, step: f.step || 1 });
+      case 'number': case 'year': {
+        const yr = f.type === 'year';
+        const n = h('input', { type: 'number', id, class: 'inp', min: yr ? YEARS.min : f.min, max: yr ? YEARS.max : f.max, step: f.step || 1, placeholder: yr ? 'Ex. : 2025' : '' });
         n.value = obj[f.k] ?? '';
-        n.addEventListener('input', () => { obj[f.k] = n.value === '' ? undefined : Number(n.value); changed(); });
+        n.addEventListener('input', () => { obj[f.k] = n.value === '' ? (yr ? '' : undefined) : (yr ? n.value : Number(n.value)); changed(); });
         return wrapF(n);
+      }
+      case 'monthyear': {
+        if (!obj[f.k] || typeof obj[f.k] !== 'object') obj[f.k] = { mois: '', annee: '' };
+        const d = obj[f.k];
+        const m = h('select', { id, class: 'inp', 'aria-label': f.l + ' – mois' },
+          h('option', { value: '' }, 'Mois (facultatif)'),
+          C.mois.long.map((x, i) => h('option', { value: String(i + 1) }, x)));
+        m.value = d.mois ? String(d.mois) : '';
+        const y = h('input', { type: 'number', class: 'inp', min: YEARS.min, max: YEARS.max, placeholder: 'Année', 'aria-label': f.l + ' – année' });
+        y.value = d.annee || '';
+        m.addEventListener('change', () => { d.mois = m.value ? Number(m.value) : ''; changed(); });
+        y.addEventListener('input', () => { d.annee = y.value; changed(); });
+        return wrapF(h('div', { class: 'my' }, m, y));
+      }
+      case 'tel': {
+        const inp = h('input', { id, class: 'inp', type: 'tel', placeholder: f.ph || '', autocomplete: 'tel' });
+        inp.value = obj[f.k] || '';
+        const msg = h('div', { class: 'hint warn' });
+        const check = () => {
+          const v = inp.value.trim();
+          msg.textContent = v && !/^\+?[\d\s.()-]{8,}$/.test(v) ? 'Ce numéro semble incorrect.' : '';
+        };
+        inp.addEventListener('input', () => { obj[f.k] = inp.value; check(); changed(); });
+        inp.addEventListener('blur', () => { const fm = C.formatPhone(inp.value); if (fm !== inp.value) { inp.value = fm; obj[f.k] = fm; changed(); } check(); });
+        check();
+        return wrapF(inp, msg);
       }
       case 'image': case 'file':
         return wrapF(fileCtrl(f, obj, file, changed));
@@ -583,44 +702,108 @@
           touch(file);
         });
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); arr.splice(i + 1, 0, f.t ? { fr: '', en: '' } : ''); touch(file); draw(i + 1); } });
-        box.append(h('div', { class: 'srow' }, inp,
-          h('div', { class: 'ord' },
-            iconBtn('up', 'Monter', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; touch(file); draw(); }),
-            iconBtn('down', 'Descendre', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; touch(file); draw(); })),
-          iconBtn('trash', 'Supprimer', () => { arr.splice(i, 1); touch(file); draw(); }, 'del')));
-        const [u, d] = box.lastChild.querySelectorAll('.ord .icon-btn');
-        u.disabled = i === 0; d.disabled = i === arr.length - 1;
+        const u = iconBtn('up', 'Monter', () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; touch(file); draw(); });
+        const dn = iconBtn('down', 'Descendre', () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; touch(file); draw(); });
+        u.disabled = i === 0; dn.disabled = i === arr.length - 1;
+        box.append(h('div', { class: 'srow' }, inp, h('div', { class: 'ord' }, u, dn), iconBtn('trash', 'Supprimer', () => { arr.splice(i, 1); touch(file); draw(); }, 'del')));
         if (focusIdx === i) setTimeout(() => inp.focus(), 0);
       });
       box.append(h('button', { type: 'button', class: 'btn add sm', html: icon('plus') + '<span>' + (f.add || 'Ajouter') + '</span>', onclick: () => { arr.push(f.t ? { fr: '', en: '' } : ''); touch(file); draw(arr.length - 1); } }));
     };
     draw();
-    return f.panel ? box : h('div', { class: 'f full' }, h('label', {}, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null), box, h('div', { class: 'hint' }, 'Astuce : appuyez sur Entrée pour ajouter une ligne.'));
+    if (f.panel) return box;
+    return h('div', { class: 'f full' }, h('label', {}, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null), box,
+      h('div', { class: 'hint' }, f.hint || 'Astuce : appuyez sur Entrée pour ajouter une ligne.'));
+  }
+
+  /* Compétences : étiquettes + liste déroulante de vraies compétences (traduites automatiquement) */
+  const SKILL_FR = new Map(), SKILL_EN = new Map();
+  for (const list of Object.values(C.competences)) for (const [fr, en] of list) { SKILL_FR.set(fr.toLowerCase(), { fr, en }); SKILL_EN.set(en.toLowerCase(), { fr, en }); }
+  function skillsField(f, obj, file) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = [];
+    const arr = obj[f.k];
+    const box = h('div', { class: 'skills-box' });
+    const listId = 'dl' + Math.random().toString(36).slice(2, 8);
+    const draw = () => {
+      const chips = h('div', { class: 'chips-ed' });
+      arr.forEach((v, i) => {
+        const label = T(v) || frOf(v);
+        const missing = isT(v) && !v[S.lang];
+        chips.append(h('span', { class: 'chip-ed' + (missing ? ' missing' : ''), title: missing ? 'Traduction manquante : cliquez pour l’écrire' : 'Cliquez pour modifier' },
+          h('button', { type: 'button', class: 'chip-txt', onclick: () => {
+            const nv = prompt(`Compétence (${S.lang.toUpperCase()})`, isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : ''));
+            if (nv === null) return;
+            if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' };
+            arr[i][S.lang] = nv.trim(); touch(file); draw();
+          } }, missing ? (frOf(v) + ' ⚠') : label),
+          h('button', { type: 'button', class: 'chip-x', title: 'Retirer', 'aria-label': 'Retirer', onclick: () => { arr.splice(i, 1); touch(file); draw(); } }, '×')));
+      });
+      if (!arr.length) chips.append(h('span', { class: 'hint' }, 'Aucune compétence dans cette catégorie.'));
+      const dl = h('datalist', { id: listId }, [...(S.lang === 'en' ? SKILL_EN : SKILL_FR).values()].map(s => h('option', { value: s[S.lang] })));
+      const inp = h('input', { class: 'inp', list: listId, placeholder: S.lang === 'en' ? 'Type or pick a skill…' : 'Tapez ou choisissez une compétence…' });
+      const add = () => {
+        const v = inp.value.trim(); if (!v) return;
+        const known = (S.lang === 'en' ? SKILL_EN : SKILL_FR).get(v.toLowerCase());
+        const item = known ? { fr: known.fr, en: known.en } : { fr: S.lang === 'fr' ? v : '', en: S.lang === 'en' ? v : '' };
+        if (arr.some(x => (frOf(x) || '').toLowerCase() === item.fr.toLowerCase() && item.fr)) { toast('Cette compétence est déjà dans la liste.'); inp.value = ''; return; }
+        arr.push(item); touch(file); draw();
+        setTimeout(() => box.querySelector('input.inp')?.focus(), 0);
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+      inp.addEventListener('change', () => { if ((S.lang === 'en' ? SKILL_EN : SKILL_FR).has(inp.value.trim().toLowerCase())) add(); });
+      const pick = h('select', { class: 'inp', 'aria-label': 'Choisir dans la liste' },
+        h('option', { value: '' }, '📋 Choisir dans la liste…'),
+        Object.entries(C.competences).map(([g, list]) => h('optgroup', { label: g }, list.map(([fr, en]) => h('option', { value: fr }, S.lang === 'en' ? en : fr)))));
+      pick.addEventListener('change', () => { if (!pick.value) return; const k = SKILL_FR.get(pick.value.toLowerCase()); inp.value = k[S.lang]; add(); pick.value = ''; });
+      box.replaceChildren(chips, h('div', { class: 'skill-add' }, inp, dl, h('button', { type: 'button', class: 'btn', html: icon('plus') + '<span>Ajouter</span>', onclick: add }), pick));
+    };
+    draw();
+    return h('div', { class: 'f full' }, h('label', {}, f.l),
+      box, h('div', { class: 'hint' }, 'Choisissez dans la liste (la traduction anglaise est ajoutée toute seule) ou tapez une compétence puis Entrée. Cliquez sur une étiquette pour la modifier.'));
   }
 
   function newItem(f) {
     const o = {};
     for (const sf of f.fields) {
-      if (sf.type === 'strings') o[sf.k] = [];
+      if (sf.type === 'strings' || sf.type === 'skills' || sf.type === 'list') o[sf.k] = [];
       else if (sf.type === 'toggle') o[sf.k] = sf.def ?? false;
       else if (sf.type === 'select') o[sf.k] = sf.options[0][0];
+      else if (sf.type === 'contract') o[sf.k] = Object.keys(C.contrats)[0];
+      else if (sf.type === 'monthyear') o[sf.k] = { mois: '', annee: '' };
       else o[sf.k] = sf.t ? { fr: '', en: '' } : '';
     }
+    if (f.hideable) o.masque = false;
     return o;
   }
 
-  function listField(f, arr, file, onCount) {
+  function listField(f, arr, file, onCount = () => {}) {
     const box = h('div', { class: 'items' });
+    const isHidden = it => f.eyeKey ? it[f.eyeKey] === false : !!it.masque;
     const draw = (focusItem) => {
       box.replaceChildren();
-      if (!arr.length && f.empty) box.append(h('p', { style: 'color:var(--muted);margin:0 0 4px' }, f.empty));
+      if (!arr.length && f.empty) box.append(h('p', { class: 'empty' }, f.empty));
       arr.forEach((it, i) => {
         if (!it || typeof it !== 'object') return;
-        const [a, b] = f.sum(it);
-        const sumB = h('b', {}, a), sumS = h('small', {}, b || '');
-        const refreshSum = () => { const [x, y] = f.sum(it); sumB.textContent = x; sumS.textContent = y || ''; card.classList.toggle('hidden-item', !!(f.hidden && f.hidden(it))); };
-        const body = h('div', { class: 'item-b' }, h('div', { class: 'grid' }, f.fields.map(sf => sf.type === 'strings' ? stringsField(sf, it, file) : field(sf, it, file, refreshSum))));
-        const editBtn = h('button', { type: 'button', class: 'btn sm', html: icon('edit') + '<span>' + (S.open.has(it) ? 'Fermer' : 'Modifier') + '</span>' });
+        const sumB = h('b'), sumS = h('small');
+        const card = h('div', { class: 'item' + (S.open.has(it) ? ' open' : '') });
+        const refreshSum = () => {
+          const [x, y] = f.sum(it);
+          sumB.textContent = x;
+          sumS.textContent = (isHidden(it) ? 'Masqué sur le site · ' : '') + (y || '');
+          card.classList.toggle('hidden-item', isHidden(it));
+        };
+        const grid = h('div', { class: 'grid' });
+        const buildBody = () => {
+          grid.replaceChildren(...f.fields.filter(sf => !sf.showIf || sf.showIf(it)).map(sf =>
+            sf.type === 'strings' ? stringsField(sf, it, file)
+              : sf.type === 'skills' ? skillsField(sf, it, file)
+                : sf.type === 'list' ? (Array.isArray(it[sf.k]) || (it[sf.k] = []), h('div', { class: 'f full sub' }, h('label', {}, sf.l), listField(sf, it[sf.k], file)))
+                  : field(sf, it, file, ch => { refreshSum(); if (ch && ch.redraw) buildBody(); })));
+        };
+        buildBody();
+        refreshSum();
+        const body = h('div', { class: 'item-b' }, grid);
+        const editBtn = h('button', { type: 'button', class: 'btn sm edit', html: icon('edit') + '<span>' + (S.open.has(it) ? 'Fermer' : 'Modifier') + '</span>' });
         const toggle = () => {
           const o = card.classList.toggle('open');
           if (o) S.open.add(it); else S.open.delete(it);
@@ -628,22 +811,31 @@
         };
         editBtn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
         const stop = fn => e => { e.stopPropagation(); fn(); };
-        const up = iconBtn('up', 'Monter', stop(() => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; touch(file); draw(); }));
-        const down = iconBtn('down', 'Descendre', stop(() => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; touch(file); draw(); }));
-        up.disabled = i === 0; down.disabled = i === arr.length - 1;
-        const card = h('div', { class: 'item' + (S.open.has(it) ? ' open' : '') + (f.hidden && f.hidden(it) ? ' hidden-item' : '') },
-          h('div', { class: 'item-h', onclick: toggle },
-            h('span', { class: 'num' }, i + 1),
-            h('div', { class: 'sum' }, sumB, sumS),
-            h('div', { class: 'acts' },
-              editBtn, up, down,
-              f.noDup ? null : iconBtn('copy', 'Dupliquer', stop(() => { const c = JSON.parse(JSON.stringify(it)); arr.splice(i + 1, 0, c); S.open.add(c); touch(file); draw(c); onCount(); })),
-              iconBtn('trash', 'Supprimer', stop(() => { if (confirm('Supprimer « ' + (f.sum(it)[0] || 'cet élément') + ' » ?')) { arr.splice(i, 1); touch(file); draw(); onCount(); } }), 'del'))),
-          body);
+        const acts = h('div', { class: 'acts' }, editBtn);
+        if (f.hideable || f.eyeKey) {
+          const eye = iconBtn(isHidden(it) ? 'eyeoff' : 'eye', isHidden(it) ? 'Afficher sur le site' : 'Masquer sur le site', stop(() => {
+            if (f.eyeKey) it[f.eyeKey] = isHidden(it); else it.masque = !it.masque;
+            touch(file); draw();
+          }));
+          acts.append(eye);
+        }
+        if (!f.auto) {
+          const up = iconBtn('up', 'Monter', stop(() => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; touch(file); draw(); }));
+          const down = iconBtn('down', 'Descendre', stop(() => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; touch(file); draw(); }));
+          up.disabled = i === 0; down.disabled = i === arr.length - 1;
+          acts.append(up, down);
+        }
+        if (!f.noDup) acts.append(iconBtn('copy', 'Dupliquer', stop(() => { const c = JSON.parse(JSON.stringify(it)); arr.splice(i + 1, 0, c); S.open.add(c); touch(file); draw(c); onCount(); })));
+        acts.append(iconBtn('trash', 'Supprimer', stop(() => { if (confirm('Supprimer « ' + (f.sum(it)[0] || 'cet élément') + ' » ?')) { arr.splice(i, 1); touch(file); draw(); onCount(); } }), 'del'));
+        card.append(h('div', { class: 'item-h', onclick: toggle }, h('span', { class: 'num' }, i + 1), h('div', { class: 'sum' }, sumB, sumS), acts), body);
         box.append(card);
-        if (focusItem === it) setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); const fi = card.querySelector('.item-b input, .item-b textarea'); if (fi) fi.focus({ preventScroll: true }); }, 30);
+        if (focusItem === it) setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); const fi = card.querySelector('.item-b input.inp, .item-b textarea'); if (fi) fi.focus({ preventScroll: true }); }, 30);
       });
-      box.append(h('button', { type: 'button', class: 'btn add', html: icon('plus') + '<span>' + (f.add || 'Ajouter') + '</span>', onclick: () => { const it = newItem(f); arr.push(it); S.open.add(it); touch(file); draw(it); onCount(); } }));
+      box.append(h('button', { type: 'button', class: 'btn add', html: icon('plus') + '<span>' + (f.add || 'Ajouter') + '</span>', onclick: () => {
+        const it = newItem(f);
+        if (f.auto) arr.unshift(it); else arr.push(it);
+        S.open.add(it); touch(file); draw(it); onCount();
+      } }));
     };
     draw();
     return box;

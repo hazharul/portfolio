@@ -33,7 +33,12 @@
           "fr": "Contribution à l'inclusion en environnement industriel",
           "en": "Contributing to inclusion in an industrial environment"
         }
-      ]
+      ],
+      "resultat": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     },
     {
       "titre": {
@@ -60,7 +65,12 @@
           "fr": "Opérateurs plus efficaces, moins d'erreurs et un gain de temps",
           "en": "More efficient operators, fewer errors and time saved"
         }
-      ]
+      ],
+      "resultat": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false
     }
   ]
 }

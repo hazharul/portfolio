@@ -1,6 +1,10 @@
 {
   "sections": [
     {
+      "section": "recherche",
+      "visible": true
+    },
+    {
       "section": "chiffres",
       "visible": true
     },
@@ -22,6 +26,10 @@
     },
     {
       "section": "certifications",
+      "visible": true
+    },
+    {
+      "section": "libres",
       "visible": true
     },
     {

@@ -33,5 +33,28 @@
   "email": "azharul.hoque@edu.esiee.fr",
   "telephone": "+33 07 45 39 41 64",
   "linkedin": "https://www.linkedin.com/in/hoque-azharul93",
-  "autres_liens": []
+  "autres_liens": [],
+  "recherche": {
+    "afficher": true,
+    "poste": {
+      "fr": "Contrat d'apprentissage – Ingénieur Génie Industriel",
+      "en": "Apprenticeship – Industrial Engineering"
+    },
+    "duree": {
+      "fr": "36 mois · 2026 – 2029",
+      "en": "36 months · 2026 – 2029"
+    },
+    "rythme": {
+      "fr": "",
+      "en": ""
+    },
+    "domaines": {
+      "fr": "Maintenance, amélioration continue, supply chain, production",
+      "en": "Maintenance, continuous improvement, supply chain, production"
+    },
+    "zone": {
+      "fr": "Île-de-France",
+      "en": "Île-de-France (Paris area)"
+    }
+  }
 }

@@ -15,17 +15,26 @@
       },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
       "lieu": "Champs-sur-Marne",
-      "debut": "2026",
-      "fin": "2029",
+      "debut": {
+        "mois": 9,
+        "annee": "2026"
+      },
+      "fin": {
+        "mois": "",
+        "annee": "2029"
+      },
       "badge": {
-        "fr": "Apprentissage",
-        "en": "Apprenticeship"
+        "fr": "",
+        "en": ""
       },
       "obtenu": false,
       "details": {
         "fr": "Spécialité Supply Chain et Numérique",
         "en": "Supply Chain & Digital specialisation"
-      }
+      },
+      "apprentissage": true,
+      "en_cours": true,
+      "masque": false
     },
     {
       "diplome": {
@@ -34,8 +43,14 @@
       },
       "etablissement": "Lycée Robert Schuman",
       "lieu": "Dugny",
-      "debut": "2024",
-      "fin": "2026",
+      "debut": {
+        "mois": 9,
+        "annee": "2024"
+      },
+      "fin": {
+        "mois": 6,
+        "annee": "2026"
+      },
       "badge": {
         "fr": "Obtenu",
         "en": "Obtained"
@@ -44,7 +59,10 @@
       "details": {
         "fr": "Systèmes de production, formation en apprentissage chez L'Oréal",
         "en": "Production systems, apprenticeship at L'Oréal"
-      }
+      },
+      "apprentissage": true,
+      "en_cours": false,
+      "masque": false
     },
     {
       "diplome": {
@@ -53,8 +71,14 @@
       },
       "etablissement": "Lycée Professionnel Voillaume",
       "lieu": "Aulnay-sous-Bois",
-      "debut": "2021",
-      "fin": "2024",
+      "debut": {
+        "mois": 9,
+        "annee": "2021"
+      },
+      "fin": {
+        "mois": 6,
+        "annee": "2024"
+      },
       "badge": {
         "fr": "Mention Très Bien",
         "en": "Highest honours"
@@ -63,7 +87,10 @@
       "details": {
         "fr": "Maintenance des Systèmes de Production Connectés",
         "en": "Maintenance of Connected Production Systems"
-      }
+      },
+      "apprentissage": false,
+      "en_cours": false,
+      "masque": false
     }
   ]
 }
