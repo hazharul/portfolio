@@ -17,15 +17,15 @@
       "visible": true
     },
     {
-      "section": "competences",
-      "visible": true
-    },
-    {
       "section": "formations",
       "visible": true
     },
     {
       "section": "certifications",
+      "visible": true
+    },
+    {
+      "section": "competences",
       "visible": true
     },
     {
