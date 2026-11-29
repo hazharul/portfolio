@@ -10,7 +10,7 @@
   "items": [
     {
       "diplome": {
-        "fr": "Diplôme d'ingénieur – Génie Industriel",
+        "fr": "Diplôme d'ingénieur – Génie Industriel & Supply Chain et Numérique",
         "en": "Engineering degree – Industrial Engineering"
       },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
@@ -20,7 +20,7 @@
         "annee": "2026"
       },
       "fin": {
-        "mois": "",
+        "mois": 9,
         "annee": "2029"
       },
       "badge": {
@@ -29,7 +29,7 @@
       },
       "obtenu": false,
       "details": {
-        "fr": "Spécialité Supply Chain et Numérique",
+        "fr": "",
         "en": "Supply Chain & Digital specialisation"
       },
       "apprentissage": true,
