@@ -61,6 +61,10 @@
           "fr": "Résolution de problèmes",
           "en": "Troubleshooting",
           "auto": true
+        },
+        {
+          "fr": "Plans de maintenance",
+          "en": "Maintenance planning"
         }
       ]
     },
