@@ -4,6 +4,7 @@ backend:
   repo: hazharul/portfolio
   branch: main
   base_url: https://api.netlify.com
+  site_domain: portfolio-vs3w.netlify.app
   commit_messages:
     update: "Mise à jour : {{slug}}"
     uploadMedia: "Ajout du fichier {{path}}"
