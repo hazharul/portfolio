@@ -61,8 +61,8 @@
       "icone": "outil",
       "image": "",
       "description": {
-        "fr": "",
-        "en": ""
+        "fr": "Sur les lignes d'échantillons, des caméras de contrôle qualité vérifient la présence du flacon dans l'étui et l'état de l'étui, puis écartent les produits non conformes. Les programmes étaient nommés de façon désordonnée et différaient d'une ligne à l'autre, et le choix du bon programme demandait souvent l'aide d'un technicien.",
+        "en": "On the sample lines, quality control cameras verify that the vial is present in the case and check the condition of the case, then reject non-conforming products. The programs were named haphazardly and differed from one line to another, and selecting the correct program often required the assistance of a technician."
       },
       "points": [
         {
@@ -77,11 +77,15 @@
         {
           "fr": "Opérateurs plus efficaces, moins d'erreurs et un gain de temps",
           "en": "More efficient operators, fewer errors, and time savings"
+        },
+        {
+          "fr": "Création d'un programme de caméra dédié à chaque couleur d'étui",
+          "en": "Creating a camera program specific to each case color"
         }
       ],
       "resultat": {
-        "fr": "",
-        "en": ""
+        "fr": "10 lignes standardisées. Le programme se choisit d'après la couleur du produit, ce qui accélère le démarrage de production et supprime l'attente d'un technicien.",
+        "en": "10 standardized lines. The program is selected based on the product's color, which speeds up the start of production and eliminates the need to wait for a technician."
       },
       "masque": false,
       "id": "p-c7e998",
