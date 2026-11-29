@@ -104,8 +104,7 @@
     {
       "poste": {
         "fr": "Stagiaire technicien de maintenance",
-        "en": "Maintenance technician trainee",
-        "auto": true
+        "en": "Maintenance Technician Intern"
       },
       "entreprise": {
         "fr": "L'Oréal",
@@ -116,13 +115,11 @@
       "missions": [
         {
           "fr": "Maintenance et entretien des équipements, intervention rapide en cas de panne",
-          "en": "Maintenance and servicing of equipment, rapid intervention in the event of a breakdown",
-          "auto": true
+          "en": "Equipment maintenance and servicing; rapid response in the event of a breakdown"
         },
         {
           "fr": "Travail en équipe avec les opérateurs pour assurer la continuité de la production",
-          "en": "Teamwork with operators to ensure continuity of production",
-          "auto": true
+          "en": "Work as part of a team with the operators to ensure uninterrupted production"
         }
       ],
       "debut": {
