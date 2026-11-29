@@ -38,7 +38,7 @@
     },
     {
       "diplome": {
-        "fr": "BTS Maintenance des Systèmes – Option A",
+        "fr": "BTS Maintenance des Systèmes – Option A Systèmes de Production",
         "en": "BTS in Systems Maintenance – Option A (2-year technical degree)"
       },
       "etablissement": "Lycée Robert Schuman",
@@ -57,7 +57,7 @@
       },
       "obtenu": true,
       "details": {
-        "fr": "Systèmes de production, formation en apprentissage chez L'Oréal",
+        "fr": "L'Oréal",
         "en": "Production systems, apprenticeship at L'Oréal"
       },
       "apprentissage": true,
