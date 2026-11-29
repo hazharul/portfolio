@@ -297,3 +297,20 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .chip-ed .chip-en{font-style:normal;font-weight:400;color:#6b7fa8;margin-left:6px;font-size:12px}
 .chip-ed.missing .chip-en{color:var(--warn)}
 @media (max-width:900px){.dual{grid-template-columns:1fr}.srow.dual-row{grid-template-columns:1fr auto auto}.srow.dual-row .inp.en{grid-column:1;grid-row:2}}
+
+/* ---------- Brouillon : barre « Valider / Annuler » ---------- */
+.main{position:relative}
+.vbar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;margin:0 28px 18px;max-width:1264px;padding:12px 14px 12px 18px;background:#111c2e;color:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(15,27,45,.35)}
+.vbar[hidden]{display:none}
+.vbar-txt{flex:1;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#cbd5e1}
+.vbar-txt b{color:#fff}
+.vbar .btn{border-color:rgba(255,255,255,.2);background:transparent;color:#fff}
+.vbar .btn:hover{background:rgba(255,255,255,.1)}
+.vbar .btn.pri{background:#22c55e;border-color:#22c55e;color:#06210f}
+.vbar .btn.pri:hover{background:#16a34a}
+.status.pend{color:#c2410c}.status.pend i{background:#f97316}
+.side-nav button .dot{background:#60a5fa}
+.side-nav button .dot.pend{background:#f97316}
+.item:not(.open) .ok-btn{display:none}
+.ok-btn{background:#22c55e !important;border-color:#22c55e !important;color:#06210f !important}
+@media (max-width:900px){.vbar{margin:0 12px 12px;flex-wrap:wrap}.vbar-txt{flex-basis:100%}}

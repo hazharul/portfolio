@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 20h07';
+  const BUILD = '29/11 20h15';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -49,6 +49,7 @@
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
     rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M14 4c3-1 6 0 6 0s1 3 0 6l-7 7-6-6Z"/><circle cx="15" cy="9" r="1.5"/>'
   };
   const GH = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
@@ -87,6 +88,8 @@
     previews: new Map(),  // chemin -> dataURL (aperçu avant publication)
     open: new WeakSet(),  // éléments dépliés
     view: 'accueil',
+    work: {},             // brouillon : copie de travail des données, modifiée par les formulaires
+    pending: new Set(),   // fichiers modifiés mais pas encore validés
     badges: new Set(),    // étiquettes de traduction à rafraîchir
     newIds: new Set()     // identifiants créés et pas encore publiés
   };
@@ -127,7 +130,9 @@
   const rangeOf = it => C.fmtRange(it.debut, it.fin, it.en_cours, S.lang);
   const contractOf = it => it.contrat && it.contrat !== 'autre' ? C.contrats[it.contrat][S.lang] : '';
   /* Liaisons entre formations, expériences et projets */
-  const itemsOf = f => (((S.files[f] || {}).data || {}).items) || [];
+  const clone = x => JSON.parse(JSON.stringify(x ?? {}));
+  const W = f => { if (!S.work[f] && S.files[f]) S.work[f] = clone(S.files[f].data); return S.work[f] || {}; };
+  const itemsOf = f => (W(f).items) || [];
   const LINK = {
     formations: { label: it => T(it.diplome) || 'Formation sans titre', icon: '🎓', prefix: 'f-' },
     experiences: { label: it => (T(it.poste) || 'Expérience') + (T(it.entreprise) ? ' — ' + T(it.entreprise) : ''), icon: '💼', prefix: 'e-' },
@@ -412,7 +417,7 @@
   }
   const needsTr = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.auto);
   const isStale = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.stale);
-  function allTexts() { const jobs = []; for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(S.files[f].data, f, jobs); return jobs; }
+  function allTexts() { const jobs = []; for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(W(f), f, jobs); return jobs; }
   function refreshTrCount() {
     if (!els.trBtn) return;   /* (bouton retiré) */
     const n = allTexts().filter(j => isStale(j.obj[j.k])).length;
@@ -433,17 +438,23 @@
     const src = jobs.map(j => j.obj[j.k].fr);
     TR.busy++; updateStatus();
     let done = 0;
+    const touchedFiles = new Set();
     try {
       const out = await translateTexts(src);
       jobs.forEach((j, i) => {
         const v = j.obj[j.k];
         if (!isT(v) || v.fr !== src[i] || (v.en && !v.auto) || !out[i]) return;
         v.en = out[i]; v.auto = true; delete v.stale; done++;
-        S.dirty.add(j.file);
+        touchedFiles.add(j.file);
       });
     } catch (e) {
       toast('La traduction automatique n’a pas fonctionné (' + e.message + '). Réessayez avec le bouton « Traduire en anglais ».', 7000);
     } finally {
+      /* Si la page a été validée pendant la traduction, l'anglais rejoint directement la version validée. */
+      for (const f of touchedFiles) {
+        if (S.pending.has(f)) continue;
+        if (S.files[f] && S.work[f] && JSON.stringify(S.work[f]) !== JSON.stringify(S.files[f].data)) { S.files[f].data = clone(S.work[f]); S.dirty.add(f); }
+      }
       TR.busy--; updateStatus(); refreshTrCount(); S.badges.forEach(fn => fn());
       if (done && S.lang === 'en' && !document.activeElement?.matches('.inp')) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
     }
@@ -552,9 +563,9 @@
   }
 
   function logout() {
-    if (S.dirty.size && !confirm('Des modifications ne sont pas publiées. Se déconnecter quand même ?')) return;
+    if ((S.dirty.size || S.pending.size) && !confirm('Des modifications ne sont pas publiées. Se déconnecter quand même ?')) return;
     try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    S.token = null; S.user = null; S.dirty.clear(); S.uploads.clear();
+    S.token = null; S.user = null; S.dirty.clear(); S.pending.clear(); S.work = {}; S.uploads.clear();
     showLogin();
   }
 
@@ -638,8 +649,12 @@
       h('a', { class: 'btn', href: CFG.site, target: '_blank', rel: 'noopener', html: icon('ext') + '<span>Voir le site</span>', onclick: e => { e.currentTarget.href = CFG.site + '?lang=' + S.lang; } }),
       pub);
     const content = h('div', { class: 'content' });
-    app.replaceChildren(h('div', { class: 'layout' }, side, h('main', { class: 'main' }, top, content)));
-    els = { side, nav, status, pub, title, content };
+    const vbar = h('div', { class: 'vbar', hidden: true },
+      h('span', { class: 'vbar-txt', html: icon('edit') + '<span><b>Modifications en cours</b> — elles ne seront prises en compte qu’après validation.</span>' }),
+      h('button', { class: 'btn', type: 'button', onclick: cancelAll }, 'Annuler'),
+      h('button', { class: 'btn pri', type: 'button', html: icon('check') + '<span>Valider</span>', onclick: () => validateAll() }));
+    app.replaceChildren(h('div', { class: 'layout' }, side, h('main', { class: 'main' }, top, content, vbar)));
+    els = { side, nav, status, pub, title, content, vbar };
     side.addEventListener('click', e => { if (e.target.closest('.side-nav button')) side.classList.remove('open'); });
     renderView();
     refreshTrCount();
@@ -647,9 +662,13 @@
 
   window.addEventListener('hashchange', () => {
     const v = location.hash.replace('#/', '');
-    if (els.content && SEC[v] && v !== S.view) { S.view = v; renderView(); window.scrollTo(0, 0); }
+    if (els.content && SEC[v] && v !== S.view) {
+      if (!canLeave()) { history.replaceState(null, '', '#/' + S.view); return; }
+      S.view = v; renderView(); window.scrollTo(0, 0);
+    }
   });
   function go(id) {
+    if (id !== S.view && !canLeave()) return;
     S.view = id;
     history.replaceState(null, '', '#/' + id);
     renderView();
@@ -665,18 +684,43 @@
   function updateStatus() {
     if (!els.status) return;
     const n = S.dirty.size + S.uploads.size;
-    els.status.className = 'status' + (TR.busy ? ' tr' : n ? ' dirty' : '');
-    els.status.lastChild.textContent = TR.busy ? 'Traduction en anglais…' : n ? 'Modifications non publiées' : 'Tout est publié';
-    els.pub.disabled = !n;
+    const p = S.pending.size;
+    els.status.className = 'status' + (TR.busy ? ' tr' : p ? ' pend' : n ? ' dirty' : '');
+    els.status.lastChild.textContent = TR.busy ? 'Traduction en anglais…' : p ? 'Modifications à valider' : n ? 'Validé, pas encore publié' : 'Tout est publié';
+    els.pub.disabled = !n || p > 0;
+    els.pub.title = p ? 'Validez d’abord vos modifications' : '';
+    if (els.vbar) els.vbar.hidden = !p;
     els.nav.querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b.dataset.id === S.view);
-      const has = S.dirty.has(b.dataset.id);
-      const d = b.querySelector('.dot');
-      if (has && !d) b.append(h('span', { class: 'dot', title: 'Modifié' }));
+      const pend = S.pending.has(b.dataset.id), has = pend || S.dirty.has(b.dataset.id);
+      let d = b.querySelector('.dot');
+      if (has && !d) { d = h('span', { class: 'dot' }); b.append(d); }
       if (!has && d) d.remove();
+      if (d) { d.classList.toggle('pend', pend); d.title = pend ? 'Modifications à valider' : 'Validé, pas encore publié'; }
     });
   }
-  function touch(file) { S.dirty.add(file); updateStatus(); }
+  function touch(file) { S.pending.add(file); updateStatus(); }
+
+  /* Valider : le brouillon devient la version à publier. Annuler : on revient à la dernière version validée. */
+  function validateAll(silent) {
+    if (!S.pending.size) return;
+    for (const f of S.pending) { S.files[f].data = clone(S.work[f]); S.dirty.add(f); }
+    S.pending.clear();
+    updateStatus();
+    if (!silent) toast('✅ Modifications validées. Cliquez sur « Publier » pour les mettre en ligne.', 5000);
+  }
+  function cancelAll() {
+    for (const f of S.pending) S.work[f] = clone(S.files[f].data);
+    S.pending.clear();
+    const y = window.scrollY; renderView(); window.scrollTo(0, y);
+    toast('↩️ Modifications annulées.');
+  }
+  /* Avant de quitter une page avec un brouillon : proposer de valider */
+  function canLeave() {
+    if (!S.pending.size) return true;
+    if (confirm('Vous avez des modifications non validées.\n\nOK = les valider et continuer\nAnnuler = rester sur cette page')) { validateAll(); return true; }
+    return false;
+  }
 
   function photoSrc(p) {
     if (!p) return '';
@@ -713,7 +757,7 @@
 
   function sectionForm(sec) {
     const file = sec.id;
-    const data = S.files[file].data;
+    const data = W(file);
     const wrap = h('div');
     const hasT = JSON.stringify(sec.fields, (k, v) => typeof v === 'function' ? undefined : v).includes('"t":1');
     if (hasT) {
@@ -1225,7 +1269,8 @@
         };
         editBtn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
         const stop = fn => e => { e.stopPropagation(); fn(); };
-        const acts = h('div', { class: 'acts' }, editBtn);
+        const okBtn = h('button', { type: 'button', class: 'btn sm pri ok-btn', title: 'Valider les modifications', html: icon('check') + '<span>Valider</span>', onclick: e => { e.stopPropagation(); validateAll(); if (card.classList.contains('open')) toggle(); } });
+        const acts = h('div', { class: 'acts' }, okBtn, editBtn);
         if (f.hideable || f.eyeKey) {
           const eye = iconBtn(isHidden(it) ? 'eyeoff' : 'eye', isHidden(it) ? 'Afficher sur le site' : 'Masquer sur le site', stop(() => {
             if (f.eyeKey) it[f.eyeKey] = isHidden(it); else it.masque = !it.masque;
@@ -1261,6 +1306,7 @@
 
   /* ---------- Publication ---------- */
   async function publish() {
+    if (S.pending.size && !canLeave()) return;
     const btn = els.pub;
     btn.disabled = true;
     const lbl = btn.querySelector('span');
@@ -1297,7 +1343,7 @@
     }
   }
 
-  window.addEventListener('beforeunload', e => { if (S.dirty.size || S.uploads.size) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { if (S.dirty.size || S.pending.size || S.uploads.size) { e.preventDefault(); e.returnValue = ''; } });
   boot();
   }
 })();
