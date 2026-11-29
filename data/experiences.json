@@ -1,0 +1,43 @@
+{
+  "titre": "Expériences professionnelles",
+  "sous_titre": "Terrain, production et maintenance en environnement industriel.",
+  "items": [
+    {
+      "poste": "Apprenti technicien de maintenance",
+      "entreprise": "L'Oréal",
+      "lieu": "Aulnay-sous-Bois",
+      "type": "Apprentissage · BTS MS",
+      "debut": "Sept. 2024",
+      "fin": "Août 2026",
+      "missions": [
+        "Diagnostic et résolution de pannes sur lignes de production automatisées",
+        "Actions d'amélioration continue (Lean, 5S) pour optimiser la performance et la fiabilité des installations et réduire les non-conformités (projet caméra)",
+        "Analyse des causes de défaillances, mise en œuvre de solutions et rédaction de rapports techniques"
+      ]
+    },
+    {
+      "poste": "Stagiaire technicien de maintenance",
+      "entreprise": "L'Oréal",
+      "lieu": "Aulnay-sous-Bois",
+      "type": "Stage · Bac Pro",
+      "debut": "Nov. 2023",
+      "fin": "Fév. 2024",
+      "missions": [
+        "Maintenance et entretien des équipements, intervention rapide en cas de panne",
+        "Travail en équipe avec les opérateurs pour assurer la continuité de la production"
+      ]
+    },
+    {
+      "poste": "Agent saisonnier",
+      "entreprise": "Médiathèque de Villepinte",
+      "lieu": "Villepinte",
+      "type": "",
+      "debut": "2023",
+      "fin": "2024 · 2 mois",
+      "missions": [
+        "Accueil et orientation des usagers, gestion des inscriptions",
+        "Organisation des ouvrages : tri, classement et mise en rayon"
+      ]
+    }
+  ]
+}

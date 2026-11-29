@@ -1,0 +1,28 @@
+{
+  "titre": "Projets industriels",
+  "sous_titre": "Des améliorations concrètes, menées sur le terrain chez L'Oréal.",
+  "items": [
+    {
+      "titre": "Intégration d'un convoyeur pour des opérateurs autistes",
+      "annee": "2026",
+      "icone": "convoyeur",
+      "image": "",
+      "points": [
+        "Amélioration de l'ergonomie du poste de travail",
+        "Réduction des contraintes physiques et meilleure accessibilité",
+        "Contribution à l'inclusion en environnement industriel"
+      ]
+    },
+    {
+      "titre": "Standardisation des programmes de caméras de contrôle",
+      "annee": "2024",
+      "icone": "camera",
+      "image": "",
+      "points": [
+        "Harmonisation des équipements de contrôle sur les lignes d'échantillons",
+        "Standardisation des processus et amélioration de la qualité",
+        "Opérateurs plus efficaces, moins d'erreurs et un gain de temps"
+      ]
+    }
+  ]
+}

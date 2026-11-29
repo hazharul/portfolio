@@ -1,0 +1,41 @@
+{
+  "sections": [
+    {
+      "section": "chiffres",
+      "visible": true
+    },
+    {
+      "section": "experiences",
+      "visible": true
+    },
+    {
+      "section": "projets",
+      "visible": true
+    },
+    {
+      "section": "competences",
+      "visible": true
+    },
+    {
+      "section": "formations",
+      "visible": true
+    },
+    {
+      "section": "certifications",
+      "visible": true
+    },
+    {
+      "section": "contact",
+      "visible": true
+    }
+  ],
+  "theme": "auto",
+  "couleur_principale": "#1f4fd1",
+  "couleur_secondaire": "#0ea5a4",
+  "police": "Inter",
+  "taille_texte": 16,
+  "arrondi": 16,
+  "largeur": 1040,
+  "espacement": 48,
+  "forme_photo": "ronde"
+}

@@ -1,0 +1,233 @@
+# Configuration de l'espace d'administration (Decap CMS).
+backend:
+  name: github
+  repo: hazharul/portfolio
+  branch: main
+  base_url: https://api.netlify.com
+  commit_messages:
+    update: "Mise à jour : {{slug}}"
+    uploadMedia: "Ajout du fichier {{path}}"
+    deleteMedia: "Suppression du fichier {{path}}"
+
+locale: fr
+site_url: https://hazharul.github.io/portfolio/
+display_url: https://hazharul.github.io/portfolio/
+media_folder: assets/uploads
+public_folder: assets/uploads
+
+collections:
+  - name: portfolio
+    label: "Mon portfolio"
+    description: "Cliquez sur une rubrique pour la modifier, puis sur « Publier » en haut à droite."
+    editor:
+      preview: false
+    files:
+      - name: profil
+        label: "👤 Profil et coordonnées"
+        file: data/profil.json
+        fields:
+          - { label: "Prénom", name: prenom, widget: string }
+          - { label: "Nom", name: nom, widget: string }
+          - { label: "Badge au-dessus du nom", name: badge, widget: string, required: false, hint: "Ex. : Apprenti ingénieur · ESIEE Paris – UGE" }
+          - { label: "Titre (onglet du navigateur)", name: titre, widget: string, required: false }
+          - { label: "Présentation", name: accroche, widget: text, required: false, hint: "Mettez un mot entre **deux étoiles** pour l'écrire en gras." }
+          - { label: "Photo", name: photo, widget: image, required: false, choose_url: false }
+          - { label: "CV à télécharger (PDF)", name: cv_pdf, widget: file, required: false, choose_url: false }
+          - { label: "Ville", name: ville, widget: string, required: false }
+          - { label: "Disponibilité", name: disponibilite, widget: string, required: false, hint: "Ex. : Apprentissage 2026 – 2029" }
+          - { label: "Permis", name: permis, widget: string, required: false }
+          - { label: "E-mail", name: email, widget: string, required: false }
+          - { label: "Téléphone (laisser vide pour ne pas l'afficher)", name: telephone, widget: string, required: false }
+          - { label: "Lien LinkedIn", name: linkedin, widget: string, required: false }
+          - label: "Autres liens (GitHub, site…)"
+            name: autres_liens
+            widget: list
+            required: false
+            label_singular: "lien"
+            summary: "{{fields.libelle}}"
+            fields:
+              - { label: "Texte du bouton", name: libelle, widget: string }
+              - { label: "Adresse (https://…)", name: url, widget: string }
+
+      - name: chiffres
+        label: "📊 Chiffres clés"
+        file: data/chiffres.json
+        fields:
+          - label: "Chiffres clés"
+            name: items
+            widget: list
+            label_singular: "chiffre"
+            summary: "{{fields.valeur}} — {{fields.libelle}}"
+            fields:
+              - { label: "Valeur (en grand)", name: valeur, widget: string }
+              - { label: "Texte en dessous", name: libelle, widget: string }
+
+      - name: experiences
+        label: "💼 Expériences professionnelles"
+        file: data/experiences.json
+        fields:
+          - { label: "Titre de la section", name: titre, widget: string }
+          - { label: "Sous-titre", name: sous_titre, widget: string, required: false }
+          - label: "Expériences"
+            name: items
+            widget: list
+            label_singular: "expérience"
+            summary: "{{fields.poste}} — {{fields.entreprise}} ({{fields.debut}} – {{fields.fin}})"
+            fields:
+              - { label: "Poste", name: poste, widget: string }
+              - { label: "Entreprise", name: entreprise, widget: string }
+              - { label: "Ville", name: lieu, widget: string, required: false }
+              - { label: "Type de contrat", name: type, widget: string, required: false, hint: "Ex. : Apprentissage, Stage, CDD…" }
+              - { label: "Début", name: debut, widget: string, hint: "Ex. : Sept. 2024" }
+              - { label: "Fin", name: fin, widget: string, required: false, hint: "Ex. : Août 2026, ou « Aujourd'hui »" }
+              - { label: "Missions et réalisations", name: missions, widget: list, required: false, label_singular: "mission", field: { label: "Mission", name: mission, widget: string } }
+
+      - name: projets
+        label: "🛠️ Projets"
+        file: data/projets.json
+        fields:
+          - { label: "Titre de la section", name: titre, widget: string }
+          - { label: "Sous-titre", name: sous_titre, widget: string, required: false }
+          - label: "Projets"
+            name: items
+            widget: list
+            label_singular: "projet"
+            summary: "{{fields.annee}} — {{fields.titre}}"
+            fields:
+              - { label: "Titre du projet", name: titre, widget: string }
+              - { label: "Année", name: annee, widget: string, required: false }
+              - { label: "Description courte", name: description, widget: text, required: false }
+              - { label: "Image (facultatif, remplace l'icône)", name: image, widget: image, required: false, choose_url: false }
+              - label: "Icône"
+                name: icone
+                widget: select
+                default: engrenage
+                options:
+                  - { label: "Engrenage", value: engrenage }
+                  - { label: "Convoyeur", value: convoyeur }
+                  - { label: "Caméra", value: camera }
+                  - { label: "Graphique", value: graphique }
+                  - { label: "Outil", value: outil }
+                  - { label: "Usine", value: usine }
+                  - { label: "Logistique", value: logistique }
+                  - { label: "Idée", value: ampoule }
+              - { label: "Points clés", name: points, widget: list, required: false, label_singular: "point", field: { label: "Point", name: point, widget: string } }
+
+      - name: competences
+        label: "⭐ Compétences"
+        file: data/competences.json
+        fields:
+          - { label: "Titre de la section", name: titre, widget: string }
+          - { label: "Sous-titre", name: sous_titre, widget: string, required: false }
+          - label: "Catégories"
+            name: groupes
+            widget: list
+            label_singular: "catégorie"
+            summary: "{{fields.titre}}"
+            fields:
+              - { label: "Nom de la catégorie", name: titre, widget: string }
+              - { label: "Compétences", name: items, widget: list, label_singular: "compétence", field: { label: "Compétence", name: item, widget: string } }
+
+      - name: formations
+        label: "🎓 Formation"
+        file: data/formations.json
+        fields:
+          - { label: "Titre de la section", name: titre, widget: string }
+          - { label: "Sous-titre", name: sous_titre, widget: string, required: false }
+          - label: "Diplômes et formations"
+            name: items
+            widget: list
+            label_singular: "formation"
+            summary: "{{fields.diplome}} ({{fields.debut}} – {{fields.fin}})"
+            fields:
+              - { label: "Diplôme / formation", name: diplome, widget: string }
+              - { label: "Établissement", name: etablissement, widget: string }
+              - { label: "Ville", name: lieu, widget: string, required: false }
+              - { label: "Début", name: debut, widget: string, required: false }
+              - { label: "Fin", name: fin, widget: string, required: false }
+              - { label: "Étiquette", name: badge, widget: string, required: false, hint: "Ex. : Obtenu, Mention Très Bien, En cours" }
+              - { label: "Étiquette en vert (diplôme obtenu)", name: obtenu, widget: boolean, default: false, required: false }
+              - { label: "Détails", name: details, widget: string, required: false }
+
+      - name: certifications
+        label: "📜 Certifications, langues, intérêts"
+        file: data/certifications.json
+        fields:
+          - { label: "Titre de la section", name: titre, widget: string }
+          - { label: "Sous-titre", name: sous_titre, widget: string, required: false }
+          - label: "Certifications"
+            name: items
+            widget: list
+            label_singular: "certification"
+            summary: "{{fields.annee}} — {{fields.titre}}"
+            fields:
+              - { label: "Année", name: annee, widget: string, required: false }
+              - { label: "Intitulé", name: titre, widget: string }
+              - { label: "Organisme", name: organisme, widget: string, required: false }
+          - label: "Langues"
+            name: langues
+            widget: list
+            required: false
+            label_singular: "langue"
+            summary: "{{fields.langue}} : {{fields.niveau}}"
+            fields:
+              - { label: "Langue", name: langue, widget: string }
+              - { label: "Niveau", name: niveau, widget: string, required: false }
+          - { label: "Centres d'intérêt", name: interets, widget: list, required: false, label_singular: "centre d'intérêt", field: { label: "Centre d'intérêt", name: interet, widget: string } }
+
+      - name: contact
+        label: "✉️ Bloc contact"
+        file: data/contact.json
+        fields:
+          - { label: "Titre", name: titre, widget: string }
+          - { label: "Texte", name: texte, widget: text, required: false }
+
+      - name: mise_en_page
+        label: "🎨 Mise en page et apparence"
+        file: data/mise_en_page.json
+        fields:
+          - label: "Ordre des sections (glissez pour réordonner)"
+            name: sections
+            widget: list
+            label_singular: "section"
+            summary: "{{fields.section}}"
+            fields:
+              - label: "Section"
+                name: section
+                widget: select
+                options:
+                  - { label: "Chiffres clés", value: chiffres }
+                  - { label: "Expériences", value: experiences }
+                  - { label: "Projets", value: projets }
+                  - { label: "Compétences", value: competences }
+                  - { label: "Formation", value: formations }
+                  - { label: "Certifications, langues, intérêts", value: certifications }
+                  - { label: "Contact", value: contact }
+              - { label: "Afficher", name: visible, widget: boolean, default: true }
+          - label: "Thème"
+            name: theme
+            widget: select
+            default: auto
+            options:
+              - { label: "Automatique (suit l'appareil)", value: auto }
+              - { label: "Clair", value: clair }
+              - { label: "Sombre", value: sombre }
+          - { label: "Couleur principale", name: couleur_principale, widget: color, default: "#1f4fd1" }
+          - { label: "Couleur secondaire", name: couleur_secondaire, widget: color, default: "#0ea5a4" }
+          - label: "Police"
+            name: police
+            widget: select
+            default: Inter
+            options: ["Inter", "Poppins", "Montserrat", "Roboto", "Lato", "Open Sans", "Source Sans 3", "Nunito", "Merriweather", "Playfair Display"]
+          - { label: "Taille du texte (px)", name: taille_texte, widget: number, value_type: int, min: 13, max: 20, default: 16 }
+          - { label: "Arrondi des cartes (px)", name: arrondi, widget: number, value_type: int, min: 0, max: 30, default: 16 }
+          - { label: "Largeur maximale de la page (px)", name: largeur, widget: number, value_type: int, min: 700, max: 1400, default: 1040 }
+          - { label: "Espace entre les sections (px)", name: espacement, widget: number, value_type: int, min: 12, max: 120, default: 48 }
+          - label: "Forme de la photo"
+            name: forme_photo
+            widget: select
+            default: ronde
+            options:
+              - { label: "Ronde", value: ronde }
+              - { label: "Carré arrondi", value: arrondie }
+              - { label: "Carrée", value: carree }

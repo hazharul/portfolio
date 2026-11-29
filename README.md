@@ -1,5 +1,7 @@
 # Portfolio – Azharul HOQUE
 
-Site portfolio statique (HTML/CSS), hébergé sur GitHub Pages.
+Site portfolio statique hébergé sur GitHub Pages.
 
-Pour modifier le contenu : éditer `index.html`. Le CV téléchargeable est `assets/CV-Azharul-HOQUE.pdf`.
+- Le contenu est rangé dans `data/*.json`.
+- Pour le modifier, ouvrez `/admin` sur le site et connectez-vous avec GitHub (Decap CMS, connexion via Netlify).
+- `assets/app.js` construit la page à partir des données, et `assets/style.css` contient le style.

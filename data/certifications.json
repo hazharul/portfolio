@@ -1,0 +1,42 @@
+{
+  "titre": "Certifications & formations complémentaires",
+  "sous_titre": "Habilitations et formations suivies en parallèle du parcours.",
+  "items": [
+    {
+      "annee": "2026",
+      "titre": "Formation 3D",
+      "organisme": "HAVA 3D Academy (L'Oréal)"
+    },
+    {
+      "annee": "2025",
+      "titre": "Habilitation électrique BR – B1V – B2 – B2V",
+      "organisme": "Lycée Robert Schuman"
+    },
+    {
+      "annee": "2025",
+      "titre": "Sauveteur Secouriste du Travail (SST)",
+      "organisme": "Lycée Robert Schuman"
+    },
+    {
+      "annee": "2024",
+      "titre": "Certification PIX",
+      "organisme": "Compétences numériques"
+    }
+  ],
+  "langues": [
+    {
+      "langue": "Français",
+      "niveau": "Langue maternelle"
+    },
+    {
+      "langue": "Anglais",
+      "niveau": "A2"
+    }
+  ],
+  "interets": [
+    "Modélisation 3D",
+    "Cinéma (côté technique et visuel)",
+    "Voyages",
+    "Veille sur les technologies industrielles"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "titre": "Compétences",
+  "sous_titre": "Technique, outils et savoir-être.",
+  "groupes": [
+    {
+      "titre": "Techniques",
+      "items": [
+        "Maintenance préventive",
+        "Maintenance corrective",
+        "Maintenance améliorative",
+        "Diagnostic de pannes",
+        "Systèmes automatisés",
+        "Analyse des causes",
+        "Gestion des non-conformités",
+        "Lean",
+        "Résolution de problèmes"
+      ]
+    },
+    {
+      "titre": "Outils & logiciels",
+      "items": [
+        "GMAO",
+        "5S",
+        "Microsoft Office 365",
+        "Fusion 360",
+        "Ultimaker Cura",
+        "Modélisation & impression 3D"
+      ]
+    },
+    {
+      "titre": "Savoir-être",
+      "items": [
+        "Travail en équipe",
+        "Communication avec les opérateurs",
+        "Réactivité terrain",
+        "Gestion des priorités",
+        "Rigueur & fiabilité",
+        "Amélioration continue"
+      ]
+    }
+  ]
+}

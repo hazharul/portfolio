@@ -1,0 +1,36 @@
+{
+  "titre": "Formation",
+  "sous_titre": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
+  "items": [
+    {
+      "diplome": "Diplôme d'ingénieur – Génie Industriel",
+      "etablissement": "ESIEE Paris – Université Gustave Eiffel",
+      "lieu": "Champs-sur-Marne",
+      "debut": "2026",
+      "fin": "2029",
+      "badge": "Apprentissage",
+      "obtenu": false,
+      "details": "Spécialité Supply Chain et Numérique"
+    },
+    {
+      "diplome": "BTS Maintenance des Systèmes – Option A",
+      "etablissement": "Lycée Robert Schuman",
+      "lieu": "Dugny",
+      "debut": "2024",
+      "fin": "2026",
+      "badge": "Obtenu",
+      "obtenu": true,
+      "details": "Systèmes de production, formation en apprentissage chez L'Oréal"
+    },
+    {
+      "diplome": "Bac Pro MSPC",
+      "etablissement": "Lycée Professionnel Voillaume",
+      "lieu": "Aulnay-sous-Bois",
+      "debut": "2021",
+      "fin": "2024",
+      "badge": "Mention Très Bien",
+      "obtenu": true,
+      "details": "Maintenance des Systèmes de Production Connectés"
+    }
+  ]
+}
