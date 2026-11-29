@@ -68,7 +68,7 @@
       ${P.photo ? `<div class="avatar"><img src="${esc(url(P.photo))}" alt="Photo de ${esc(fullName)}"></div>` : ''}
       <div>
         ${P.badge ? `<span class="eyebrow">${esc(P.badge)}</span>` : ''}
-        <h1>${esc(fullName)}</h1>
+        <h1>${esc([P.nom, P.prenom].filter(Boolean).join(" "))}</h1>
         ${P.accroche ? `<p class="lead">${rich(P.accroche)}</p>` : ''}
         <div class="actions">${btns}</div>
         ${meta.length ? `<div class="meta">${meta.map(([i, t]) => `<span>${svg(i)}${esc(t)}</span>`).join('')}</div>` : ''}
