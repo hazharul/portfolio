@@ -1,20 +1,18 @@
 {
   "titre": {
     "fr": "Compétences",
-    "en": "SKILLS",
-    "auto": true
+    "en": "Skills"
   },
   "sous_titre": {
-    "fr": "Technique, outils et savoir-être.",
-    "en": "Technique, tools and know-how.",
+    "fr": "",
+    "en": "",
     "auto": true
   },
   "groupes": [
     {
       "titre": {
         "fr": "Techniques",
-        "en": "Techniques",
-        "auto": true
+        "en": "Techniques"
       },
       "items": [
         {
@@ -109,7 +107,7 @@
     },
     {
       "titre": {
-        "fr": "Savoir-être",
+        "fr": "Soft skills",
         "en": "Soft skills",
         "auto": true
       },
