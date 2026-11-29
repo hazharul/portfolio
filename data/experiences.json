@@ -46,7 +46,9 @@
           "en": ""
         }
       ],
-      "masque": false
+      "masque": false,
+      "id": "e-953a81",
+      "formation_id": "f-6081eb"
     },
     {
       "poste": {
@@ -83,10 +85,12 @@
       "en_cours": false,
       "contrat": "apprentissage",
       "precision": {
-        "fr": "BTS MS",
-        "en": "BTS MS"
+        "fr": "",
+        "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "e-fab12b",
+      "formation_id": "f-c979c4"
     },
     {
       "poste": {
@@ -119,10 +123,12 @@
       "en_cours": false,
       "contrat": "stage",
       "precision": {
-        "fr": "Bac Pro",
-        "en": "Vocational Baccalaureate"
+        "fr": "",
+        "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "e-ebeba3",
+      "formation_id": "f-e9ca28"
     },
     {
       "poste": {
@@ -158,7 +164,9 @@
         "fr": "2 mois",
         "en": "2 months"
       },
-      "masque": false
+      "masque": false,
+      "id": "e-10f952",
+      "formation_id": ""
     }
   ]
 }

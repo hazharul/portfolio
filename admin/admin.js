@@ -78,7 +78,8 @@
     uploads: new Map(),   // chemin -> base64 (fichiers à envoyer)
     previews: new Map(),  // chemin -> dataURL (aperçu avant publication)
     open: new WeakSet(),  // éléments dépliés
-    view: 'accueil'
+    view: 'accueil',
+    newIds: new Set()     // identifiants créés et pas encore publiés
   };
   try { S.token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
 
@@ -95,7 +96,16 @@
     if (!t) { obj[k] = val; return; }
     if (!isT(obj[k])) obj[k] = { fr: obj[k] ?? '', en: '' };
     obj[k][S.lang] = val;
+    afterTextEdit(obj, k);
   };
+  /* Après une saisie : en français -> traduction anglaise automatique ; en anglais -> le texte devient « manuel » */
+  function afterTextEdit(obj, k) {
+    const v = obj[k];
+    if (!isT(v)) return;
+    if (S.lang === 'en') { delete v.auto; return; }
+    if (!v.fr || !v.fr.trim()) { if (v.auto) { v.en = ''; } return; }
+    if (!v.en || v.auto) scheduleTr(obj, k);
+  }
 
   /* ---------- Schéma des formulaires ---------- */
   const C = window.CATALOG;
@@ -105,6 +115,8 @@
   ];
   const rangeOf = it => C.fmtRange(it.debut, it.fin, it.en_cours, S.lang);
   const contractOf = it => it.contrat && it.contrat !== 'autre' ? C.contrats[it.contrat][S.lang] : '';
+  const formationOf = it => { const fo = (((S.files.formations || {}).data || {}).items || []).find(x => x.id && x.id === it.formation_id); return fo ? '🎓 ' + (T(fo.diplome) || 'Formation') : 'Sans formation liée'; };
+  const expCount = it => { const n = (((S.files.experiences || {}).data || {}).items || []).filter(e => it.id && e.formation_id === it.id).length; return n ? '💼 ' + n + ' expérience(s) liée(s)' : 'Aucune expérience liée'; };
   const SECTION_NAMES = {
     recherche: 'Ce que je recherche', chiffres: 'Chiffres clés', experiences: 'Expériences', projets: 'Projets',
     competences: 'Compétences', formations: 'Formation', certifications: 'Certifications, langues, intérêts',
@@ -166,14 +178,15 @@
     {
       id: 'experiences', label: 'Expériences', icon: 'brief', desc: 'Postes, stages, alternances et jobs, avec vos missions.',
       fields: [...HEAD, {
-        k: 'items', l: 'Expériences', type: 'list', add: 'Ajouter une expérience', auto: ['debut', 'fin'], hideable: 1,
-        sum: i => [T(i.poste) || 'Nouvelle expérience', [T(i.entreprise), contractOf(i), rangeOf(i)].filter(Boolean).join(' · ')],
+        k: 'items', l: 'Expériences', type: 'list', add: 'Ajouter une expérience', auto: ['debut', 'fin'], hideable: 1, idPrefix: 'e-',
+        sum: i => [T(i.poste) || 'Nouvelle expérience', [T(i.entreprise), contractOf(i), rangeOf(i), formationOf(i)].filter(Boolean).join(' · ')],
         fields: [
           { k: 'poste', l: 'Poste', t: 1, ph: 'Ex. : Technicien de maintenance' },
           { k: 'entreprise', l: 'Entreprise', t: 1 },
           { k: 'contrat', l: 'Type de contrat', type: 'contract' },
           { k: 'precision', l: 'Précision (facultatif)', t: 1, ph: 'Ex. : BTS MS, 2 mois…' },
           { k: 'lieu', l: 'Ville' },
+          { k: 'formation_id', l: 'Formation liée (alternance, stage…)', type: 'link', hint: 'La formation suivie pendant cette expérience. Elle s’affiche aussi sur la fiche de la formation.' },
           { k: 'en_cours', l: 'J’occupe ce poste actuellement', type: 'toggle', def: false, redraw: 1 },
           { k: 'debut', l: 'Date de début', type: 'monthyear' },
           { k: 'fin', l: 'Date de fin', type: 'monthyear', showIf: it => !it.en_cours },
@@ -215,8 +228,8 @@
     {
       id: 'formations', label: 'Formation', icon: 'cap', desc: 'Diplômes, écoles et formations.',
       fields: [...HEAD, {
-        k: 'items', l: 'Diplômes et formations', type: 'list', add: 'Ajouter une formation', auto: ['debut', 'fin'], hideable: 1,
-        sum: i => [T(i.diplome) || 'Nouvelle formation', [T(i.etablissement), i.apprentissage ? C.contrats.apprentissage[S.lang] : '', rangeOf(i)].filter(Boolean).join(' · ')],
+        k: 'items', l: 'Diplômes et formations', type: 'list', add: 'Ajouter une formation', auto: ['debut', 'fin'], hideable: 1, idPrefix: 'f-',
+        sum: i => [T(i.diplome) || 'Nouvelle formation', [T(i.etablissement), i.apprentissage ? C.contrats.apprentissage[S.lang] : '', rangeOf(i), expCount(i)].filter(Boolean).join(' · ')],
         fields: [
           { k: 'diplome', l: 'Diplôme / formation', t: 1, full: 1 },
           { k: 'etablissement', l: 'Établissement' },
@@ -227,7 +240,8 @@
           { k: 'fin', l: 'Date de fin (ou fin prévue)', type: 'monthyear' },
           { k: 'obtenu', l: 'Diplôme obtenu', type: 'toggle', def: false },
           { k: 'badge', l: 'Mention ou étiquette (facultatif)', t: 1, ph: 'Ex. : Mention Très Bien' },
-          { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' }
+          { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' },
+          { k: '_liens', l: 'Expériences liées à cette formation', type: 'backlinks', full: 1, hint: 'Le lien est le même que celui choisi dans la fiche de l’expérience : modifier l’un modifie l’autre.' }
         ]
       }]
     },
@@ -304,7 +318,92 @@
     }
   ];
   const SEC = Object.fromEntries(SECTIONS.filter(s => s.id).map(s => [s.id, s]));
+  const newId = p => p + Math.random().toString(16).slice(2, 8);
+  function ensureId(item, prefix) { if (item && !item.id) { item.id = newId(prefix); S.newIds.add(item.id); } return item && item.id; }
   const FILES = SECTIONS.filter(s => s.fields).map(s => s.id);
+
+  /* ---------- Traduction automatique FR -> EN ----------
+     1) Claude, via la fonction Netlify /api/translate (qualité professionnelle) ;
+     2) à défaut (clé non configurée), une traduction automatique de base. */
+  const TR = { mode: null, busy: 0, warned: false };
+  async function basicTranslate(text) {
+    const prot = text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=en&dt=t&q=' + encodeURIComponent(prot));
+    if (!res.ok) throw new Error('basic ' + res.status);
+    const j = await res.json();
+    return (j[0] || []).map(x => x[0]).join('').replace(/<\s*b\s*>\s*/gi, '**').replace(/\s*<\s*\/\s*b\s*>/gi, '**');
+  }
+  async function translateTexts(texts) {
+    if (TR.mode !== 'basic') {
+      try {
+        const out = [];
+        for (let i = 0; i < texts.length; i += 60) {
+          const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-github-token': S.token }, body: JSON.stringify({ texts: texts.slice(i, i + 60) }) });
+          if (!res.ok) throw Object.assign(new Error('claude ' + res.status), { status: res.status });
+          out.push(...(await res.json()).translations);
+        }
+        TR.mode = 'claude';
+        return out;
+      } catch (e) {
+        if (e.status === 501 || e.status === 404 || e.status === undefined) TR.mode = 'basic';
+        else if (TR.mode === 'claude') throw e;
+        else TR.mode = 'basic';
+      }
+    }
+    if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée : configurez la clé Claude pour une traduction de qualité professionnelle.', 6000); }
+    const out = new Array(texts.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(4, texts.length) }, async () => {
+      while (next < texts.length) { const i = next++; out[i] = await basicTranslate(texts[i]); }
+    }));
+    return out;
+  }
+  const needsTr = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.auto);
+  const trTimers = new WeakMap();
+  function scheduleTr(obj, k) {
+    const file = S.view;
+    let m = trTimers.get(obj); if (!m) { m = new Map(); trTimers.set(obj, m); }
+    clearTimeout(m.get(k));
+    m.set(k, setTimeout(() => runTr([{ obj, k, file }]), 1300));
+  }
+  async function runTr(jobs) {
+    jobs = jobs.filter(j => needsTr(j.obj[j.k]));
+    if (!jobs.length) return 0;
+    const src = jobs.map(j => j.obj[j.k].fr);
+    TR.busy++; updateStatus();
+    let done = 0;
+    try {
+      const out = await translateTexts(src);
+      jobs.forEach((j, i) => {
+        const v = j.obj[j.k];
+        if (!isT(v) || v.fr !== src[i] || (v.en && !v.auto) || !out[i]) return;
+        v.en = out[i]; v.auto = true; done++;
+        S.dirty.add(j.file);
+      });
+    } catch (e) {
+      toast('La traduction automatique n’a pas fonctionné (' + e.message + '). Réessayez avec le bouton « Traduire en anglais ».', 7000);
+    } finally {
+      TR.busy--; updateStatus();
+      if (done && S.lang === 'en' && !document.activeElement?.matches('.inp')) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+    }
+    return done;
+  }
+  function collectTexts(node, file, out) {
+    if (Array.isArray(node)) node.forEach((v, i) => { if (isT(v) && 'fr' in v) out.push({ obj: node, k: i, file }); else if (v && typeof v === 'object') collectTexts(v, file, out); });
+    else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) { if (isT(v) && 'fr' in v) out.push({ obj: node, k, file }); else if (v && typeof v === 'object') collectTexts(v, file, out); }
+    return out;
+  }
+  async function translateAll(btn) {
+    const jobs = [];
+    for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(S.files[f].data, f, jobs);
+    const todo = jobs.filter(j => needsTr(j.obj[j.k]));
+    if (!todo.length) { toast('Tout est déjà traduit en anglais ✅'); return; }
+    btn.disabled = true; const lbl = btn.querySelector('span'); const old = lbl.textContent;
+    lbl.textContent = `Traduction de ${todo.length} texte(s)…`;
+    const n = await runTr(todo);
+    btn.disabled = false; lbl.textContent = old;
+    if (n) { toast(`🌐 ${n} texte(s) traduit(s) en anglais. Vérifiez en passant en EN, puis cliquez sur « Publier ».`, 7000); const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  }
 
   /* ---------- API GitHub ---------- */
   async function gh(path, opts = {}) {
@@ -466,6 +565,7 @@
     const top = h('header', { class: 'top' },
       h('button', { class: 'icon-btn menu-btn', type: 'button', html: icon('menu'), 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }),
       title, status, langBox,
+      h('button', { class: 'btn', type: 'button', title: 'Traduire en anglais tous les textes français pas encore traduits', html: icon('globe') + '<span>Traduire en anglais</span>', onclick: e => translateAll(e.currentTarget) }),
       h('a', { class: 'btn', href: CFG.site, target: '_blank', rel: 'noopener', html: icon('ext') + '<span>Voir le site</span>', onclick: e => { e.currentTarget.href = CFG.site + '?lang=' + S.lang; } }),
       pub);
     const content = h('div', { class: 'content' });
@@ -489,9 +589,10 @@
   }
 
   function updateStatus() {
+    if (!els.status) return;
     const n = S.dirty.size + S.uploads.size;
-    els.status.className = 'status' + (n ? ' dirty' : '');
-    els.status.lastChild.textContent = n ? 'Modifications non publiées' : 'Tout est publié';
+    els.status.className = 'status' + (TR.busy ? ' tr' : n ? ' dirty' : '');
+    els.status.lastChild.textContent = TR.busy ? 'Traduction en anglais…' : n ? 'Modifications non publiées' : 'Tout est publié';
     els.pub.disabled = !n;
     els.nav.querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b.dataset.id === S.view);
@@ -595,7 +696,8 @@
   /* ---------- Champs ---------- */
   function field(f, obj, file, onChange = () => {}) {
     const id = 'f' + Math.random().toString(36).slice(2, 9);
-    const lab = h('label', { for: id }, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null);
+    const autoTr = f.t && S.lang === 'en' && isT(obj[f.k]) && obj[f.k].auto;
+    const lab = h('label', { for: id }, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null, autoTr ? h('span', { class: 't auto', title: 'Traduit automatiquement depuis le français. Si vous le modifiez, il ne sera plus retraduit.' }, 'traduit auto') : null);
     const wrapF = (ctrl, extra) => h('div', { class: 'f' + (f.full ? ' full' : '') }, lab, ctrl, extra || null, f.hint && !['list', 'group'].includes(f.type) ? h('div', { class: 'hint' }, f.hint) : null);
     const changed = () => { touch(file); onChange(f); };
     const ph = f.t && S.lang === 'en' && frOf(obj[f.k]) ? 'FR : ' + frOf(obj[f.k]) : (f.ph || '');
@@ -668,6 +770,34 @@
       }
       case 'image': case 'file':
         return wrapF(fileCtrl(f, obj, file, changed));
+      case 'link': {
+        const forms = ((S.files.formations || {}).data || {}).items || [];
+        const sel = h('select', { id, class: 'inp' },
+          h('option', { value: '' }, '— Aucune formation liée —'),
+          forms.map(fo => { ensureId(fo, 'f-', 'formations'); return h('option', { value: fo.id }, T(fo.diplome) || 'Formation sans titre'); }));
+        sel.value = obj[f.k] || '';
+        sel.addEventListener('change', () => { obj[f.k] = sel.value; if (S.newIds.has(sel.value)) touch('formations'); changed(); });
+        return wrapF(sel);
+      }
+      case 'backlinks': {
+        ensureId(obj, 'f-', file);
+        const exps = ((S.files.experiences || {}).data || {}).items || [];
+        const box = h('div', { class: 'backlinks' });
+        const draw = () => {
+          const linked = exps.filter(e => e.formation_id && e.formation_id === obj.id);
+          const others = exps.filter(e => e.formation_id !== obj.id);
+          const chips = h('div', { class: 'chips-ed' }, linked.length ? linked.map(e => h('span', { class: 'chip-ed' },
+            h('span', { class: 'chip-txt' }, '💼 ' + (T(e.poste) || 'Expérience') + (T(e.entreprise) ? ' — ' + T(e.entreprise) : '')),
+            h('button', { type: 'button', class: 'chip-x', title: 'Retirer le lien', 'aria-label': 'Retirer le lien', onclick: () => { e.formation_id = ''; touch('experiences'); changed(); draw(); } }, '×')))
+            : h('span', { class: 'hint' }, 'Aucune expérience liée à cette formation.'));
+          const sel = h('select', { class: 'inp' }, h('option', { value: '' }, '🔗 Lier une expérience…'),
+            others.map(e => { ensureId(e, 'e-', 'experiences'); return h('option', { value: e.id }, (T(e.poste) || 'Expérience') + (T(e.entreprise) ? ' — ' + T(e.entreprise) : '') + (e.formation_id ? ' (déjà liée à une autre formation)' : '')); }));
+          sel.addEventListener('change', () => { const e = exps.find(x => x.id === sel.value); if (!e) return; e.formation_id = obj.id; touch('experiences'); if (S.newIds.has(obj.id)) touch(file); changed(); draw(); });
+          box.replaceChildren(chips, sel);
+        };
+        draw();
+        return wrapF(box);
+      }
       default: {
         const inp = h('input', { id, class: 'inp', type: f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text', placeholder: ph });
         inp.value = getV(obj, f.k, f.t);
@@ -716,8 +846,9 @@
       arr.forEach((v, i) => {
         const inp = h('input', { class: 'inp', placeholder: f.t && S.lang === 'en' && frOf(v) ? 'FR : ' + frOf(v) : '' });
         inp.value = f.t ? (isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : '')) : frOf(v);
+        if (f.t && S.lang === 'en' && isT(v) && v.auto) inp.classList.add('auto-tr');
         inp.addEventListener('input', () => {
-          if (f.t) { if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' }; arr[i][S.lang] = inp.value; } else arr[i] = inp.value;
+          if (f.t) { if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' }; arr[i][S.lang] = inp.value; afterTextEdit(arr, i); inp.classList.remove('auto-tr'); } else arr[i] = inp.value;
           touch(file);
         });
         inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); arr.splice(i + 1, 0, f.t ? { fr: '', en: '' } : ''); touch(file); draw(i + 1); } });
@@ -753,7 +884,7 @@
             const nv = prompt(`Compétence (${S.lang.toUpperCase()})`, isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : ''));
             if (nv === null) return;
             if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' };
-            arr[i][S.lang] = nv.trim(); touch(file); draw();
+            arr[i][S.lang] = nv.trim(); afterTextEdit(arr, i); touch(file); draw();
           } }, missing ? (frOf(v) + ' ⚠') : label),
           h('button', { type: 'button', class: 'chip-x', title: 'Retirer', 'aria-label': 'Retirer', onclick: () => { arr.splice(i, 1); touch(file); draw(); } }, '×')));
       });
@@ -766,6 +897,7 @@
         const item = known ? { fr: known.fr, en: known.en } : { fr: S.lang === 'fr' ? v : '', en: S.lang === 'en' ? v : '' };
         if (arr.some(x => (frOf(x) || '').toLowerCase() === item.fr.toLowerCase() && item.fr)) { toast('Cette compétence est déjà dans la liste.'); inp.value = ''; return; }
         arr.push(item); touch(file); draw();
+        if (!known && S.lang === 'fr') { item.auto = true; item.en = ''; scheduleTr(arr, arr.length - 1); }
         setTimeout(() => box.querySelector('input.inp')?.focus(), 0);
       };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
@@ -792,6 +924,7 @@
       else o[sf.k] = sf.t ? { fr: '', en: '' } : '';
     }
     if (f.hideable) o.masque = false;
+    if (f.idPrefix) o.id = newId(f.idPrefix);
     return o;
   }
 
@@ -844,8 +977,12 @@
           up.disabled = i === 0; down.disabled = i === arr.length - 1;
           acts.append(up, down);
         }
-        if (!f.noDup) acts.append(iconBtn('copy', 'Dupliquer', stop(() => { const c = JSON.parse(JSON.stringify(it)); arr.splice(i + 1, 0, c); S.open.add(c); touch(file); draw(c); onCount(); })));
-        acts.append(iconBtn('trash', 'Supprimer', stop(() => { if (confirm('Supprimer « ' + (f.sum(it)[0] || 'cet élément') + ' » ?')) { arr.splice(i, 1); touch(file); draw(); onCount(); } }), 'del'));
+        if (!f.noDup) acts.append(iconBtn('copy', 'Dupliquer', stop(() => { const c = JSON.parse(JSON.stringify(it)); if (c.id) c.id = newId(c.id.slice(0, 2)); arr.splice(i + 1, 0, c); S.open.add(c); touch(file); draw(c); onCount(); })));
+        acts.append(iconBtn('trash', 'Supprimer', stop(() => { if (confirm('Supprimer « ' + (f.sum(it)[0] || 'cet élément') + ' » ?')) {
+          arr.splice(i, 1); touch(file);
+          if (file === 'formations' && it.id) for (const e of ((S.files.experiences || {}).data || {}).items || []) if (e.formation_id === it.id) { e.formation_id = ''; touch('experiences'); }
+          draw(); onCount();
+        } }), 'del'));
         card.append(h('div', { class: 'item-h', onclick: toggle }, h('span', { class: 'num' }, i + 1), h('div', { class: 'sum' }, sumB, sumS), acts), body);
         box.append(card);
         if (focusItem === it) setTimeout(() => { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); const fi = card.querySelector('.item-b input.inp, .item-b textarea'); if (fi) fi.focus({ preventScroll: true }); }, 30);

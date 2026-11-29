@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -132,6 +132,10 @@
 
     const head = (s, fallback) => `<div class="sec-head"><h2>${esc(tr(s.titre) || fallback)}</h2>${tr(s.sous_titre) ? `<p class="section-sub">${esc(tr(s.sous_titre))}</p>` : ''}</div>`;
     const bullets = a => { const it = list(a).map(tr).filter(Boolean); return it.length ? `<ul class="bul">${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
+    const formsById = Object.fromEntries(shown((D.formations || {}).items).filter(f => f.id).map(f => [f.id, f]));
+    const expsByForm = {};
+    for (const e of shown((D.experiences || {}).items)) if (e.formation_id) (expsByForm[e.formation_id] = expsByForm[e.formation_id] || []).push(e);
+    const linkLine = (icon, label, items) => items.length ? `<div class="linked">${svg(ICONS[icon])}<span>${label} ${items.join(', ')}</span></div>` : '';
     const datePill = (txt, cur) => txt ? `<span class="date${cur ? ' cur' : ''}">${svg(ICONS.cal)}${esc(txt)}</span>` : '';
 
     const R = {
@@ -165,6 +169,7 @@
                 <div class="tl-side">${datePill(C.fmtRange(e.debut, e.fin, e.en_cours, lang), e.en_cours)}${sub ? tag(sub) : ''}</div>
               </div>
               ${bullets(e.missions)}
+              ${linkLine('cap', t('during'), formsById[e.formation_id] ? [`<a href="#formations">${esc(tr(formsById[e.formation_id].diplome))}</a>`] : [])}
             </div></article>`;
         }).join('')}</div>`;
       } },
@@ -204,6 +209,7 @@
               </div>
               ${tags ? `<div class="tags">${tags}</div>` : ''}
               ${tr(f.details) ? `<p class="ctx">${esc(tr(f.details))}</p>` : ''}
+              ${linkLine('case', t('linkedExp'), (expsByForm[f.id] || []).map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
             </div></article>`;
         }).join('')}</div>`;
       } },

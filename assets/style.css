@@ -193,3 +193,8 @@ h3{margin:0;font-size:1.06rem;letter-spacing:-.01em}
 footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
 
 @media print{nav,.actions,.lang-switch{display:none}.hero{background:none;color:#000;padding:20px 0}h1,.lead{color:#000}section.first{margin-top:0}}
+
+/* Liens expérience <-> formation */
+.linked{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted)}
+.linked svg{width:16px;height:16px;color:var(--accent)}
+.linked a{font-weight:600}

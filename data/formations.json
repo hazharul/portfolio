@@ -34,7 +34,8 @@
       },
       "apprentissage": true,
       "en_cours": true,
-      "masque": false
+      "masque": false,
+      "id": "f-6081eb"
     },
     {
       "diplome": {
@@ -62,7 +63,8 @@
       },
       "apprentissage": true,
       "en_cours": false,
-      "masque": false
+      "masque": false,
+      "id": "f-c979c4"
     },
     {
       "diplome": {
@@ -90,7 +92,8 @@
       },
       "apprentissage": false,
       "en_cours": false,
-      "masque": false
+      "masque": false,
+      "id": "f-e9ca28"
     }
   ]
 }

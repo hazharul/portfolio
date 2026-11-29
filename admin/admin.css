@@ -201,3 +201,10 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .step2 p{margin:6px 0 14px;font-size:13px;color:#334155}
 .linkish{border:0;background:transparent;color:var(--muted);font-size:12.5px;margin-top:10px;cursor:pointer;text-decoration:underline}
 .btn-gh[hidden]{display:none}
+
+/* Traduction et liens */
+.status.tr{color:var(--accent)} .status.tr i{background:var(--accent);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.f>label .t.auto{background:var(--ok-soft);color:var(--ok);text-transform:none;letter-spacing:0}
+.inp.auto-tr{border-color:#a7e3c9;background:#f6fdf9}
+.backlinks{display:flex;flex-direction:column;gap:10px}
