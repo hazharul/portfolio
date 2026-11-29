@@ -12,32 +12,6 @@
   "items": [
     {
       "titre": {
-        "fr": "",
-        "en": ""
-      },
-      "organisme": {
-        "fr": "",
-        "en": ""
-      },
-      "date": {
-        "mois": "",
-        "annee": ""
-      },
-      "expiration": {
-        "mois": "",
-        "annee": ""
-      },
-      "experience_id": "",
-      "formation_id": "",
-      "description": {
-        "fr": "",
-        "en": ""
-      },
-      "masque": false,
-      "id": "c-e1ad59"
-    },
-    {
-      "titre": {
         "fr": "Formation 3D",
         "en": "3D training",
         "auto": true
@@ -66,34 +40,6 @@
     },
     {
       "titre": {
-        "fr": "Habilitation électrique BR – B1V – B2 – B2V",
-        "en": "Electrical authorization BR – B1V – B2 – B2V",
-        "auto": true
-      },
-      "organisme": {
-        "fr": "Lycée Robert Schuman",
-        "en": "Robert Schuman High School",
-        "auto": true
-      },
-      "date": {
-        "mois": "",
-        "annee": "2025"
-      },
-      "description": {
-        "fr": "",
-        "en": ""
-      },
-      "masque": false,
-      "id": "c-6ce72e",
-      "expiration": {
-        "mois": "",
-        "annee": ""
-      },
-      "experience_id": "e-fab12b",
-      "formation_id": "f-c979c4"
-    },
-    {
-      "titre": {
         "fr": "Sauveteur Secouriste du Travail (SST)",
         "en": "Workplace First Aider (SST)",
         "auto": true
@@ -118,6 +64,34 @@
         "annee": "2027"
       },
       "experience_id": "",
+      "formation_id": "f-c979c4"
+    },
+    {
+      "titre": {
+        "fr": "Habilitation électrique BR – B1V – B2 – B2V",
+        "en": "Electrical authorization BR – B1V – B2 – B2V",
+        "auto": true
+      },
+      "organisme": {
+        "fr": "Lycée Robert Schuman",
+        "en": "Robert Schuman High School",
+        "auto": true
+      },
+      "date": {
+        "mois": "",
+        "annee": "2025"
+      },
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false,
+      "id": "c-6ce72e",
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "e-fab12b",
       "formation_id": "f-c979c4"
     },
     {
