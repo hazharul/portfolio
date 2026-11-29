@@ -13,6 +13,10 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
+  const BUILD = '29/11 18h12';
+  const BASE = window.PORTFOLIO_BASE || '../';
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
+  function start() {
   const app = document.getElementById('app');
 
   /* ---------- Icônes ---------- */
@@ -80,6 +84,7 @@
     previews: new Map(),  // chemin -> dataURL (aperçu avant publication)
     open: new WeakSet(),  // éléments dépliés
     view: 'accueil',
+    badges: new Set(),    // étiquettes de traduction à rafraîchir
     newIds: new Set()     // identifiants créés et pas encore publiés
   };
   try { S.token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
@@ -103,9 +108,11 @@
   function afterTextEdit(obj, k) {
     const v = obj[k];
     if (!isT(v)) return;
-    if (S.lang === 'en') { delete v.auto; return; }
-    if (!v.fr || !v.fr.trim()) { if (v.auto) { v.en = ''; } return; }
-    if (!v.en || v.auto) scheduleTr(obj, k);
+    if (S.lang === 'en') { delete v.auto; delete v.stale; refreshTrCount(); return; }
+    if (!v.fr || !v.fr.trim()) { if (v.auto) { v.en = ''; } delete v.stale; refreshTrCount(); return; }
+    if (!v.en || v.auto) { v.auto = true; scheduleTr(obj, k); }
+    else v.stale = true;           /* anglais écrit à la main : on le signale « à mettre à jour » */
+    refreshTrCount();
   }
 
   /* ---------- Schéma des formulaires ---------- */
@@ -400,6 +407,15 @@
     return out;
   }
   const needsTr = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.auto);
+  const isStale = v => isT(v) && typeof v.fr === 'string' && v.fr.trim() && (!v.en || v.stale);
+  function allTexts() { const jobs = []; for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(S.files[f].data, f, jobs); return jobs; }
+  function refreshTrCount() {
+    if (!els.trBtn) return;
+    const n = allTexts().filter(j => isStale(j.obj[j.k])).length;
+    els.trBtn.querySelector('.count').textContent = n || '';
+    els.trBtn.classList.toggle('has', n > 0);
+    els.trBtn.title = n ? n + ' texte(s) anglais à traduire ou à mettre à jour' : 'Tout est traduit en anglais';
+  }
   const trTimers = new WeakMap();
   function scheduleTr(obj, k) {
     const file = S.view;
@@ -418,13 +434,13 @@
       jobs.forEach((j, i) => {
         const v = j.obj[j.k];
         if (!isT(v) || v.fr !== src[i] || (v.en && !v.auto) || !out[i]) return;
-        v.en = out[i]; v.auto = true; done++;
+        v.en = out[i]; v.auto = true; delete v.stale; done++;
         S.dirty.add(j.file);
       });
     } catch (e) {
       toast('La traduction automatique n’a pas fonctionné (' + e.message + '). Réessayez avec le bouton « Traduire en anglais ».', 7000);
     } finally {
-      TR.busy--; updateStatus();
+      TR.busy--; updateStatus(); refreshTrCount(); S.badges.forEach(fn => fn());
       if (done && S.lang === 'en' && !document.activeElement?.matches('.inp')) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
     }
     return done;
@@ -435,10 +451,13 @@
     return out;
   }
   async function translateAll(btn) {
-    const jobs = [];
-    for (const f of FILES) if (f !== 'mise_en_page' && S.files[f]) collectTexts(S.files[f].data, f, jobs);
+    const jobs = allTexts();
+    const stale = jobs.filter(j => { const v = j.obj[j.k]; return isT(v) && v.stale && v.en && v.fr && v.fr.trim(); });
+    if (stale.length && confirm(stale.length + ' texte(s) anglais écrits à la main ne correspondent plus au français.\n\nOK = les retraduire automatiquement\nAnnuler = les garder (ils resteront signalés « à mettre à jour »)')) {
+      stale.forEach(j => { j.obj[j.k].auto = true; });
+    }
     const todo = jobs.filter(j => needsTr(j.obj[j.k]));
-    if (!todo.length) { toast('Tout est déjà traduit en anglais ✅'); return; }
+    if (!todo.length) { toast(stale.length ? 'Rien à traduire automatiquement. Les textes signalés sont à corriger à la main en EN.' : 'Tout est déjà traduit en anglais ✅'); refreshTrCount(); return; }
     btn.disabled = true; const lbl = btn.querySelector('span'); const old = lbl.textContent;
     lbl.textContent = `Traduction de ${todo.length} texte(s)…`;
     const n = await runTr(todo);
@@ -547,7 +566,7 @@
       h('button', { class: 'linkish', type: 'button', onclick: () => { ui.step2.hidden = true; ui.main.hidden = false; } }, 'Recommencer depuis le début'));
     app.replaceChildren(h('div', { class: 'login' },
       h('div', { class: 'login-card' },
-        h('img', { class: 'logo', src: '../assets/uploads/photo.jpg', alt: '', onerror: e => e.target.remove() }),
+        h('img', { class: 'logo', src: BASE + 'assets/uploads/photo.jpg', alt: '', onerror: e => e.target.remove() }),
         h('h1', {}, 'Administration du portfolio'),
         h('p', {}, 'Connectez-vous avec votre compte GitHub pour modifier votre portfolio.'),
         ui.main, ui.step2, err,
@@ -591,7 +610,7 @@
     const side = h('aside', { class: 'side' },
       h('div', { class: 'side-head' },
         h('img', { src: photoSrc(P.photo), alt: '', onerror: e => { e.target.style.visibility = 'hidden'; } }),
-        h('div', {}, h('b', {}, [P.prenom, P.nom].filter(Boolean).join(' ') || 'Portfolio'), h('small', {}, 'Administration'))),
+        h('div', {}, h('b', {}, [P.prenom, P.nom].filter(Boolean).join(' ') || 'Portfolio'), h('small', {}, 'Administration · version ' + BUILD))),
       nav,
       h('div', { class: 'side-foot' },
         h('img', { src: S.user.avatar_url, alt: '' }),
@@ -606,14 +625,15 @@
     const top = h('header', { class: 'top' },
       h('button', { class: 'icon-btn menu-btn', type: 'button', html: icon('menu'), 'aria-label': 'Menu', onclick: () => side.classList.toggle('open') }),
       title, status, langBox,
-      h('button', { class: 'btn', type: 'button', title: 'Traduire en anglais tous les textes français pas encore traduits', html: icon('globe') + '<span>Traduire en anglais</span>', onclick: e => translateAll(e.currentTarget) }),
+      (els.trBtn = h('button', { class: 'btn tr-btn', type: 'button', html: icon('globe') + '<span>Traduire en anglais</span><b class="count"></b>', onclick: e => translateAll(e.currentTarget) })),
       h('a', { class: 'btn', href: CFG.site, target: '_blank', rel: 'noopener', html: icon('ext') + '<span>Voir le site</span>', onclick: e => { e.currentTarget.href = CFG.site + '?lang=' + S.lang; } }),
       pub);
     const content = h('div', { class: 'content' });
     app.replaceChildren(h('div', { class: 'layout' }, side, h('main', { class: 'main' }, top, content)));
-    els = { side, nav, status, pub, title, content, langBox };
+    els = { side, nav, status, pub, title, content, langBox, trBtn: els.trBtn };
     side.addEventListener('click', e => { if (e.target.closest('.side-nav button')) side.classList.remove('open'); });
     renderView();
+    refreshTrCount();
   }
 
   window.addEventListener('hashchange', () => {
@@ -651,10 +671,11 @@
 
   function photoSrc(p) {
     if (!p) return '';
-    return S.previews.get(p) || (/^https?:/i.test(p) ? p : '../' + p);
+    return S.previews.get(p) || (/^https?:/i.test(p) ? p : BASE + p);
   }
 
   function renderView() {
+    S.badges.clear();
     const sec = SEC[S.view];
     els.title.innerHTML = icon(sec.icon) + '<span></span>';
     els.title.lastChild.textContent = sec.label;
@@ -850,8 +871,17 @@
   /* ---------- Champs ---------- */
   function field(f, obj, file, onChange = () => {}) {
     const id = 'f' + Math.random().toString(36).slice(2, 9);
-    const autoTr = f.t && S.lang === 'en' && isT(obj[f.k]) && obj[f.k].auto;
-    const lab = h('label', { for: id }, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null, autoTr ? h('span', { class: 't auto', title: 'Traduit automatiquement depuis le français. Si vous le modifiez, il ne sera plus retraduit.' }, 'traduit auto') : null);
+    const badgeSlot = h('span', { class: 'badge-slot' });
+    const updBadge = () => {
+      const tv = f.t && isT(obj[f.k]) ? obj[f.k] : null;
+      const b = !tv ? null
+        : (tv.fr && tv.fr.trim() && !tv.en) ? h('span', { class: 't miss', title: 'Pas encore de version anglaise' }, TR.busy ? 'traduction…' : 'EN manquant')
+        : tv.stale ? h('span', { class: 't stale', title: 'Le français a changé : la version anglaise écrite à la main est à mettre à jour.' }, '⚠ EN à mettre à jour')
+        : (S.lang === 'en' && tv.auto) ? h('span', { class: 't auto', title: 'Traduit automatiquement depuis le français. Si vous le modifiez, il ne sera plus retraduit.' }, 'traduit auto') : null;
+      badgeSlot.replaceChildren(...(b ? [b] : []));
+    };
+    if (f.t) { updBadge(); S.badges.add(updBadge); }
+    const lab = h('label', { for: id }, f.l, f.t ? h('span', { class: 't' }, S.lang.toUpperCase()) : null, badgeSlot);
     const wrapF = (ctrl, extra) => h('div', { class: 'f' + (f.full ? ' full' : '') }, lab, ctrl, extra || null, f.hint && !['list', 'group'].includes(f.type) ? h('div', { class: 'hint' }, f.hint) : null);
     const changed = () => { touch(file); onChange(f); };
     const ph = f.t && S.lang === 'en' && frOf(obj[f.k]) ? 'FR : ' + frOf(obj[f.k]) : (f.ph || '');
@@ -860,7 +890,7 @@
       case 'textarea': {
         const ta = h('textarea', { id, class: 'inp', placeholder: ph, rows: 4 });
         ta.value = getV(obj, f.k, f.t);
-        ta.addEventListener('input', () => { setV(obj, f.k, f.t, ta.value); changed(); });
+        ta.addEventListener('input', () => { setV(obj, f.k, f.t, ta.value); updBadge(); changed(); });
         return wrapF(ta);
       }
       case 'select': case 'contract': {
@@ -965,7 +995,7 @@
       default: {
         const inp = h('input', { id, class: 'inp', type: f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text', placeholder: ph });
         inp.value = getV(obj, f.k, f.t);
-        inp.addEventListener('input', () => { setV(obj, f.k, f.t, inp.value); changed(); });
+        inp.addEventListener('input', () => { setV(obj, f.k, f.t, inp.value); updBadge(); changed(); });
         return wrapF(inp);
       }
     }
@@ -1011,6 +1041,7 @@
         const inp = h('input', { class: 'inp', placeholder: f.t && S.lang === 'en' && frOf(v) ? 'FR : ' + frOf(v) : '' });
         inp.value = f.t ? (isT(v) ? (v[S.lang] || '') : (S.lang === 'fr' ? v : '')) : frOf(v);
         if (f.t && S.lang === 'en' && isT(v) && v.auto) inp.classList.add('auto-tr');
+        if (f.t && isT(v) && (v.stale || (v.fr && v.fr.trim() && !v.en))) inp.classList.add('stale-tr');
         inp.addEventListener('input', () => {
           if (f.t) { if (!isT(arr[i])) arr[i] = { fr: arr[i] || '', en: '' }; arr[i][S.lang] = inp.value; afterTextEdit(arr, i); inp.classList.remove('auto-tr'); } else arr[i] = inp.value;
           touch(file);
@@ -1201,4 +1232,5 @@
 
   window.addEventListener('beforeunload', e => { if (S.dirty.size || S.uploads.size) { e.preventDefault(); e.returnValue = ''; } });
   boot();
+  }
 })();

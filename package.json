@@ -1,8 +1,0 @@
-{
-  "name": "portfolio",
-  "private": true,
-  "description": "Portfolio d'Azharul HOQUE. Les dépendances servent uniquement à la fonction de traduction Netlify.",
-  "dependencies": {
-    "@anthropic-ai/sdk": "1.14.0"
-  }
-}

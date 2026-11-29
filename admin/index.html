@@ -9,11 +9,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=202611291659">
+<script>
+  /* Sur Netlify, le code de l'administration est chargé depuis GitHub Pages, qui a toujours la dernière version :
+     une publication Netlify en retard ou en échec ne bloque donc plus les nouveautés. */
+  (function () {
+    var onNetlify = /netlify\.app$/.test(location.hostname);
+    var base = onNetlify ? 'https://hazharul.github.io/portfolio/' : '../';
+    var v = Math.floor(Date.now() / 60000);
+    window.PORTFOLIO_BASE = base;
+    document.write('<link rel="stylesheet" href="' + base + 'admin/admin.css?v=' + v + '">');
+    document.write('<script src="' + base + 'assets/catalog.js?v=' + v + '"><\/script>');
+    document.write('<script src="' + base + 'admin/admin.js?v=' + v + '"><\/script>');
+  })();
+</script>
 </head>
 <body>
 <div id="app"><div class="boot">Chargement…</div></div>
-<script src="../assets/catalog.js?v=202611291659"></script>
-<script src="admin.js?v=202611291659"></script>
 </body>
 </html>

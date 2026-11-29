@@ -1,8 +1,9 @@
 /* Traduction français -> anglais des textes du portfolio, avec Claude.
    Appelée par l'administration (POST /api/translate). Réservée au propriétaire du dépôt :
    la requête doit porter un jeton GitHub qui a le droit d'écrire dans le dépôt.
-   Nécessite la variable d'environnement Netlify ANTHROPIC_API_KEY. */
-import Anthropic from "@anthropic-ai/sdk";
+   Nécessite la variable d'environnement Netlify ANTHROPIC_API_KEY.
+   Appel HTTP direct à l'API Claude (sans module npm) : le site n'a aucune étape d'installation,
+   et une dépendance à installer faisait échouer la publication Netlify. */
 
 const REPO = "hazharul/portfolio";
 const MAX_TEXTS = 80;
@@ -46,36 +47,44 @@ export default async (req) => {
     return json({ error: "bad_input" }, 400);
   }
 
-  const client = new Anthropic();
   let response;
   try {
-    response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM,
-      output_config: {
-        effort: "low",
-        format: {
-          type: "json_schema",
-          schema: {
-            type: "object",
-            properties: { translations: { type: "array", items: { type: "string" } } },
-            required: ["translations"],
-            additionalProperties: false,
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": process.env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-beta": "server-side-fallback-2026-07-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "claude-opus-5-5",
+        max_tokens: 16000,
+        fallbacks: "default",
+        system: SYSTEM,
+        output_config: {
+          effort: "low",
+          format: {
+            type: "json_schema",
+            schema: {
+              type: "object",
+              properties: { translations: { type: "array", items: { type: "string" } } },
+              required: ["translations"],
+              additionalProperties: false,
+            },
           },
         },
-      },
-      messages: [{
-        role: "user",
-        content: `Translate each French text in this JSON array into English. Answer with {"translations": [...]} containing exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}`,
-      }],
+        messages: [{
+          role: "user",
+          content: `Translate each French text in this JSON array into English. Answer with {"translations": [...]} containing exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}`,
+        }],
+      }),
     });
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return json({ error: "rate_limited" }, 429);
-    if (err instanceof Anthropic.AuthenticationError) return json({ error: "bad_key" }, 502);
-    if (err instanceof Anthropic.APIError) return json({ error: "api_error", status: err.status }, 502);
+    if (res.status === 429) return json({ error: "rate_limited" }, 429);
+    if (res.status === 401 || res.status === 403) return json({ error: "bad_key" }, 502);
+    if (!res.ok) return json({ error: "api_error", status: res.status }, 502);
+    response = await res.json();
+  } catch {
     return json({ error: "network_error" }, 502);
   }
 

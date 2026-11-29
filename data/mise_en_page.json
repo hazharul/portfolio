@@ -41,9 +41,9 @@
   "couleur_principale": "#1f4fd1",
   "couleur_secondaire": "#0ea5a4",
   "police": "Inter",
-  "taille_texte": 16,
-  "arrondi": 16,
-  "largeur": 1040,
-  "espacement": 48,
+  "taille_texte": 15,
+  "arrondi": 12,
+  "largeur": 980,
+  "espacement": 40,
   "forme_photo": "ronde"
 }

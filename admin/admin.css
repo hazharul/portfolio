@@ -240,3 +240,8 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .lk-h2{margin-top:14px}
 .lk-line.ce{stroke:#7c4dff}.lk-line.cf{stroke:#7c4dff;stroke-dasharray:6 5}
 .lk-dot.ce,.lk-dot.cf{fill:#7c4dff}
+.f>label .t.stale{background:var(--warn-soft);color:var(--warn);text-transform:none;letter-spacing:0}
+.f>label .t.miss{background:#eef2f8;color:var(--muted);text-transform:none;letter-spacing:0}
+.inp.stale-tr{border-color:#f3d39a}
+.tr-btn .count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--warn);color:#fff;font-size:11px;line-height:20px;text-align:center}
+.tr-btn.has .count{display:inline-block}
