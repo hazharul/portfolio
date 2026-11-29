@@ -8,7 +8,7 @@
       },
       "libelle": {
         "fr": "d'apprentissage chez L'Oréal",
-        "en": "of apprenticeship at L'Oréal",
+        "en": "apprenticeship at L'Oréal",
         "auto": true
       }
     },
@@ -27,12 +27,12 @@
     {
       "valeur": {
         "fr": "Mention Très Bien",
-        "en": "Highest honours",
+        "en": "Very good mention",
         "auto": true
       },
       "libelle": {
         "fr": "au Bac Pro MSPC",
-        "en": "Vocational Baccalaureate",
+        "en": "at the Bac Pro MSPC",
         "auto": true
       }
     },
@@ -44,7 +44,7 @@
       },
       "libelle": {
         "fr": "habilitation électrique",
-        "en": "electrical clearance",
+        "en": "electrical authorization",
         "auto": true
       }
     }
