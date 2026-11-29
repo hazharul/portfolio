@@ -1,16 +1,16 @@
 {
+  "accroche": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
+  "badge": "Apprenti ingénieur · ESIEE Paris – UGE",
+  "telephone": "+33 0745394164",
+  "cv_pdf": "assets/uploads/CV-Azharul-HOQUE.pdf",
   "prenom": "Azharul",
   "nom": "HOQUE",
-  "badge": "Apprenti ingénieur · ESIEE Paris – UGE",
-  "titre": "Apprenti ingénieur Génie Industriel",
-  "accroche": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
+  "autres_liens": [],
   "photo": "assets/uploads/photo.jpg",
-  "cv_pdf": "assets/uploads/CV-Azharul-HOQUE.pdf",
+  "titre": "Apprenti ingénieur Génie Industriel",
   "ville": "Villepinte (93) · Île-de-France",
-  "disponibilite": "Apprentissage 2026 – 2029",
   "permis": "Permis B",
   "email": "azharul.hoque@edu.esiee.fr",
-  "telephone": "",
-  "linkedin": "https://www.linkedin.com/in/hoque-azharul93",
-  "autres_liens": []
+  "disponibilite": "Apprentissage 2026 – 2029",
+  "linkedin": "https://www.linkedin.com/in/hoque-azharul93"
 }
