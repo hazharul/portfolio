@@ -124,7 +124,12 @@
 
     document.getElementById('top').innerHTML = `
       <div class="wrap hero-grid${P.photo ? '' : ' no-photo'}">
-        ${P.photo ? `<div class="avatar"><img src="${esc(url(P.photo))}" alt="${t('photo')} ${esc(fullName)}"></div>` : ''}
+        ${P.photo ? (() => {
+          const c = P.photo_cadrage || {};
+          const num = (v, d, lo, hi) => { const n = Number(v); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+          const z = num(c.zoom, 1.18, 1, 3), x = num(c.x, 50, 0, 100), y = num(c.y, 35, 0, 100);
+          return `<div class="avatar"><img src="${esc(url(P.photo))}" alt="${t('photo')} ${esc(fullName)}" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})"></div>`;
+        })() : ''}
         <div class="hero-txt">
           ${tr(P.badge) ? `<span class="eyebrow">${esc(tr(P.badge))}</span>` : ''}
           <h1>${esc([P.nom, P.prenom].filter(Boolean).join(' '))}</h1>

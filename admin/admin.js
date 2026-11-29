@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 21h00';
+  const BUILD = '29/11 21h25';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -175,6 +175,7 @@
         { k: 'titre', l: 'Titre (affiché dans l’onglet du navigateur)', t: 1, full: 1 },
         { k: 'accroche', l: 'Présentation', type: 'textarea', t: 1, full: 1, hint: 'Entourez des mots de **deux étoiles** pour les écrire en gras.' },
         { k: 'photo', l: 'Photo', type: 'image' },
+        { k: 'photo_cadrage', l: 'Cadrage de la photo', type: 'photoframe', hint: 'Faites glisser la photo dans le cercle pour la placer, puis réglez le zoom.' },
         { k: 'cv_pdf', l: 'CV à télécharger (PDF)', type: 'file', accept: 'application/pdf', t: 1, hint: 'Version anglaise vide = le CV français est proposé.' },
         { k: 'ville', l: 'Ville', t: 1 },
         { k: 'disponibilite', l: 'Disponibilité', t: 1, ph: 'Ex. : Apprentissage 2026 – 2029' },
@@ -1053,6 +1054,7 @@
         return wrapF(inp, msg);
       }
       case 'images': return wrapF(imagesCtrl(f, obj, file, changed));
+      case 'photoframe': return wrapF(photoFrameCtrl(f, obj, file, changed));
       case 'image': case 'file':
         return wrapF(fileCtrl(f, obj, file, changed));
       case 'link': {
@@ -1116,6 +1118,52 @@
       r.readAsDataURL(fl);
     });
   }
+  /* Cadrage de la photo de profil : glisser dans l'aperçu + zoom + position fine */
+  const FRAME_DEFAULT = { zoom: 1.18, x: 50, y: 35 };
+  function photoFrameCtrl(f, obj, file, changed) {
+    if (!obj[f.k] || typeof obj[f.k] !== 'object') obj[f.k] = { ...FRAME_DEFAULT };
+    const fr = obj[f.k];
+    const img = h('img', { alt: '', draggable: 'false' });
+    const prev = h('div', { class: 'pf-prev', title: 'Faites glisser pour déplacer la photo' }, img);
+    const apply = () => {
+      img.src = photoSrc(obj.photo) || '';
+      img.style.objectPosition = `${fr.x}% ${fr.y}%`;
+      img.style.transformOrigin = `${fr.x}% ${fr.y}%`;
+      img.style.transform = `scale(${fr.zoom})`;
+      sZoom.value = fr.zoom; sX.value = fr.x; sY.value = fr.y;
+      vZoom.textContent = Math.round(fr.zoom * 100) + ' %';
+    };
+    const slider = (min, max, step, key) => {
+      const r = h('input', { type: 'range', min, max, step, class: 'pf-range' });
+      r.addEventListener('input', () => { fr[key] = Number(r.value); apply(); changed(); });
+      return r;
+    };
+    const sZoom = slider(1, 3, 0.01, 'zoom'), sX = slider(0, 100, 1, 'x'), sY = slider(0, 100, 1, 'y');
+    const vZoom = h('span', { class: 'pf-val' });
+    /* Glisser : déplacer la photo dans le cercle */
+    let drag = null;
+    prev.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, fx: fr.x, fy: fr.y }; prev.setPointerCapture(e.pointerId); prev.classList.add('drag'); });
+    prev.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const k = 100 / (prev.clientWidth * fr.zoom);
+      fr.x = Math.max(0, Math.min(100, Math.round(drag.fx - (e.clientX - drag.x) * k)));
+      fr.y = Math.max(0, Math.min(100, Math.round(drag.fy - (e.clientY - drag.y) * k)));
+      apply();
+    });
+    const end = () => { if (drag) { drag = null; prev.classList.remove('drag'); changed(); } };
+    prev.addEventListener('pointerup', end); prev.addEventListener('pointercancel', end);
+    prev.addEventListener('wheel', e => { e.preventDefault(); fr.zoom = Math.max(1, Math.min(3, +(fr.zoom - e.deltaY * 0.002).toFixed(2))); apply(); changed(); }, { passive: false });
+    const box = h('div', { class: 'pf' }, prev,
+      h('div', { class: 'pf-ctrls' },
+        h('label', { class: 'pf-row' }, h('span', {}, '🔍 Zoom'), sZoom, vZoom),
+        h('label', { class: 'pf-row' }, h('span', {}, '↔ Horizontal'), sX),
+        h('label', { class: 'pf-row' }, h('span', {}, '↕ Vertical'), sY),
+        h('button', { type: 'button', class: 'btn sm', onclick: () => { Object.assign(fr, FRAME_DEFAULT); apply(); changed(); } }, 'Réinitialiser')));
+    apply();
+    S.badges.add(apply);   /* rafraîchi si la photo change */
+    return box;
+  }
+
   function imagesCtrl(f, obj, file, changed) {
     if (!Array.isArray(obj[f.k])) obj[f.k] = obj[f.k] ? [obj[f.k]] : [];
     const arr = obj[f.k];
@@ -1165,6 +1213,7 @@
         S.previews.set(path, dataUrl);
         setF(path);
         changed(); updateStatus(); draw();
+        S.badges.forEach(fn => fn());
       });
       box.replaceChildren(thumb, meta,
         h('button', { type: 'button', class: 'btn sm', html: icon('upload') + '<span>' + (val ? 'Remplacer' : 'Choisir') + '</span>', onclick: () => input.click() }),

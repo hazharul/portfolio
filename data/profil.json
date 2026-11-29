@@ -63,5 +63,10 @@
       "en": "Stranger",
       "auto": true
     }
+  },
+  "photo_cadrage": {
+    "zoom": 1.18,
+    "x": 50,
+    "y": 35
   }
 }
