@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Azharul HOQUE — Apprenti ingénieur Génie Industriel</title>
 <meta name="description" content="Portfolio d'Azharul HOQUE, apprenti ingénieur ESIEE Paris – Génie Industriel (Supply Chain & Numérique). Maintenance industrielle, amélioration continue, L'Oréal.">
 <meta property="og:title" content="Azharul HOQUE — Apprenti ingénieur Génie Industriel">
@@ -12,24 +13,36 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231f4fd1'/><text x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'>AH</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link id="font-link" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f7fb; --surface:#ffffff; --surface-2:#eef1f8; --text:#141a2b; --muted:#5a6378;
-  --line:#dfe3ee; --accent:#1f4fd1; --accent-2:#0ea5a4; --accent-soft:#e6edff; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --line:#dfe3ee; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --accent-l:#1f4fd1; --accent-2-l:#0ea5a4;
+  --accent:var(--accent-l); --accent-2:var(--accent-2-l);
+  --accent-soft:color-mix(in srgb,var(--accent) 13%,var(--surface));
+  --font:'Inter'; --fs:16px; --radius:16px; --maxw:1040px; --avatar-radius:50%; --space:48px;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#0c1020; --surface:#141a2e; --surface-2:#1b2340; --text:#e8ecf7; --muted:#a2abc3;
-    --line:#26304f; --accent:#6f95ff; --accent-2:#2dd4bf; --accent-soft:#1c2a55; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    --line:#26304f; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    --accent:color-mix(in srgb,var(--accent-l) 62%,#fff); --accent-2:color-mix(in srgb,var(--accent-2-l) 70%,#fff);
   }
 }
+:root[data-theme="dark"]{
+  --bg:#0c1020; --surface:#141a2e; --surface-2:#1b2340; --text:#e8ecf7; --muted:#a2abc3;
+  --line:#26304f; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --accent:color-mix(in srgb,var(--accent-l) 62%,#fff); --accent-2:color-mix(in srgb,var(--accent-2-l) 70%,#fff);
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font),system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.login-btn{padding:7px 14px;font-size:.88rem;border-radius:9px}
+.nav-right{display:flex;align-items:center;gap:22px}
 
 /* Nav */
 nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -44,7 +57,7 @@ nav ul a:hover{color:var(--text);text-decoration:none}
 /* Hero */
 .hero{padding:64px 0 40px}
 .hero-grid{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
-.avatar{width:180px;height:180px;border-radius:50%;overflow:hidden;border:4px solid var(--surface);box-shadow:var(--shadow);background:var(--surface-2)}
+.avatar{width:180px;height:180px;border-radius:var(--avatar-radius);overflow:hidden;border:4px solid var(--surface);box-shadow:var(--shadow);background:var(--surface-2)}
 .avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);object-position:50% 35%}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 12px;border-radius:999px}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-2)}
@@ -67,16 +80,16 @@ h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.1;letter-spacing:-.03em;marg
 
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 8px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .stat b{display:block;font-size:1.6rem;letter-spacing:-.02em;color:var(--accent)}
 .stat small{color:var(--muted);font-size:.86rem}
 @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
 
 /* Sections */
-section{padding:48px 0 8px;scroll-margin-top:60px}
+section{padding:var(--space) 0 8px;scroll-margin-top:60px}
 h2{font-size:1.55rem;letter-spacing:-.02em;margin:0 0 6px}
 .section-sub{color:var(--muted);margin:0 0 24px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 
 /* Timeline */
 .timeline{position:relative;display:grid;gap:16px}
@@ -109,7 +122,7 @@ h2{font-size:1.55rem;letter-spacing:-.02em;margin:0 0 6px}
 /* Certifs */
 .certs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media (max-width:760px){.certs{grid-template-columns:1fr}}
-.cert{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cert{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .cert .y{font-weight:700;color:var(--accent);min-width:44px}
 .cert b{display:block;font-weight:600}
 .cert small{color:var(--muted)}
@@ -131,14 +144,17 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top">Azharul <span>HOQUE</span></a>
-    <ul>
-      <li><a href="#parcours">Parcours</a></li>
-      <li><a href="#projets">Projets</a></li>
-      <li><a href="#competences">Compétences</a></li>
-      <li><a href="#formation">Formation</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <a class="brand" href="#top"><span>HOQUE</span> Azharul</a>
+    <div class="nav-right">
+      <ul>
+        <li><a href="#parcours">Parcours</a></li>
+        <li><a href="#projets">Projets</a></li>
+        <li><a href="#competences">Compétences</a></li>
+        <li><a href="#formation">Formation</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button type="button" class="btn login-btn" id="login-btn">Se connecter</button>
+    </div>
   </div>
 </nav>
 
@@ -361,5 +377,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
 
 <footer>© <span id="y">2026</span> Azharul HOQUE</footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+<script src="assets/editor.js" defer></script>
 </body>
 </html>
