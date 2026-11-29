@@ -2,18 +2,18 @@
   "prenom": "Azharul",
   "nom": "HOQUE",
   "badge": {
-    "fr": "Apprenti ingénieur · ESIEE Paris · L'OREAL",
-    "en": "Apprentice engineer · ESIEE Paris · L’OREAL",
-    "auto": true
+    "fr": "Apprenti ingénieur Génie Industriel · ESIEE Paris · L'OREAL",
+    "en": "Apprentice Industrial Engineering · ESIEE Paris · L'Oréal",
+    "stale": true
   },
   "titre": {
-    "fr": "Apprenti ingénieur ",
-    "en": "Apprentice engineer",
+    "fr": "",
+    "en": "",
     "auto": true
   },
   "accroche": {
-    "fr": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
-    "en": "Apprentice engineer in **Industrial Engineering – Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong taste for continuous improvement, the reliability of installations and the ergonomics of workstations.",
+    "fr": "",
+    "en": "",
     "auto": true
   },
   "photo": "assets/uploads/photo.jpg",
