@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 21h25';
+  const BUILD = '29/11 21h49';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -175,7 +175,7 @@
         { k: 'titre', l: 'Titre (affiché dans l’onglet du navigateur)', t: 1, full: 1 },
         { k: 'accroche', l: 'Présentation', type: 'textarea', t: 1, full: 1, hint: 'Entourez des mots de **deux étoiles** pour les écrire en gras.' },
         { k: 'photo', l: 'Photo', type: 'image' },
-        { k: 'photo_cadrage', l: 'Cadrage de la photo', type: 'photoframe', hint: 'Faites glisser la photo dans le cercle pour la placer, puis réglez le zoom.' },
+        { k: 'photo_cadrage', l: 'Cadrage de la photo', type: 'photoframe', hint: 'Faites glisser la photo dans l’aperçu pour la placer, puis réglez le zoom. La forme (rectangle arrondi, ronde…) se choisit dans « Mise en page et style ».' },
         { k: 'cv_pdf', l: 'CV à télécharger (PDF)', type: 'file', accept: 'application/pdf', t: 1, hint: 'Version anglaise vide = le CV français est proposé.' },
         { k: 'ville', l: 'Ville', t: 1 },
         { k: 'disponibilite', l: 'Disponibilité', t: 1, ph: 'Ex. : Apprentissage 2026 – 2029' },
@@ -370,7 +370,7 @@
         { k: 'arrondi', l: 'Arrondi des cartes (px)', type: 'number', min: 0, max: 30 },
         { k: 'largeur', l: 'Largeur maximale de la page (px)', type: 'number', min: 700, max: 1400, step: 20 },
         { k: 'espacement', l: 'Espace entre les sections (px)', type: 'number', min: 12, max: 120, step: 4 },
-        { k: 'forme_photo', l: 'Forme de la photo', type: 'select', options: [['ronde', 'Ronde'], ['arrondie', 'Carré arrondi'], ['carree', 'Carrée']] }
+        { k: 'forme_photo', l: 'Forme de la photo', type: 'select', options: [['arrondie', 'Rectangle aux coins arrondis'], ['ronde', 'Ronde'], ['carree', 'Rectangle aux coins droits']] }
       ]
     }
   ];
@@ -1124,7 +1124,7 @@
     if (!obj[f.k] || typeof obj[f.k] !== 'object') obj[f.k] = { ...FRAME_DEFAULT };
     const fr = obj[f.k];
     const img = h('img', { alt: '', draggable: 'false' });
-    const prev = h('div', { class: 'pf-prev', title: 'Faites glisser pour déplacer la photo' }, img);
+    const prev = h('div', { class: 'pf-prev' + ((W('mise_en_page').forme_photo || 'arrondie') === 'ronde' ? '' : ' rect'), title: 'Faites glisser pour déplacer la photo' }, img);
     const apply = () => {
       img.src = photoSrc(obj.photo) || '';
       img.style.objectPosition = `${fr.x}% ${fr.y}%`;

@@ -403,3 +403,23 @@ a.mini-proj .mini-go{color:var(--accent);font-weight:700}
 .lb-next{right:16px;top:50%;transform:translateY(-50%)}
 body.lb-on{overflow:hidden}
 @media (max-width:700px){.with-thumbs.has-img{grid-template-columns:1fr}.thumbs{justify-content:start}.lightbox{padding:60px 10px}}
+
+/* Nom + badge sur la même ligne */
+.name-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 8px}
+.name-row h1{margin:0}
+.name-row .eyebrow{white-space:nowrap}
+
+/* « Ce que je recherche » : une colonne par information, sur une ligne (identique en FR et EN) */
+.looking dl{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.looking dd{overflow-wrap:anywhere}
+@media (max-width:900px){.looking dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.looking dl{grid-template-columns:1fr}}
+
+/* Langues et centres d'intérêt en lignes */
+.extra.rows{grid-template-columns:1fr;gap:8px}
+.extra.rows .skill-row h3{display:flex;align-items:center;gap:8px;margin:4px 0 0}
+.lang-chip b{font-weight:700}
+
+/* Photo de profil : rectangle aux coins arrondis */
+.photo-rect .avatar{width:150px;height:186px}
+@media (max-width:760px){.photo-rect .avatar{width:104px;height:130px}}

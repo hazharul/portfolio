@@ -87,7 +87,8 @@
   if (M.arrondi !== undefined) setV('--radius', M.arrondi + 'px');
   if (M.largeur) setV('--maxw', M.largeur + 'px');
   if (M.espacement) setV('--space', M.espacement + 'px');
-  setV('--avatar-radius', { ronde: '50%', arrondie: '24px', carree: '6px' }[M.forme_photo]);
+  setV('--avatar-radius', { ronde: '50%', arrondie: '18px', carree: '6px' }[M.forme_photo] || '18px');
+  if (M.forme_photo !== 'ronde') root.classList.add('photo-rect');
   if (M.police && M.police !== 'Inter') {
     document.getElementById('font-link').href = 'https://fonts.googleapis.com/css2?family=' + M.police.replace(/ /g, '+') + ':wght@400;500;600;700;800&display=swap';
     root.style.setProperty('--font', "'" + M.police + "'");
@@ -131,8 +132,7 @@
           return `<div class="avatar"><img src="${esc(url(P.photo))}" alt="${t('photo')} ${esc(fullName)}" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})"></div>`;
         })() : ''}
         <div class="hero-txt">
-          ${tr(P.badge) ? `<span class="eyebrow">${esc(tr(P.badge))}</span>` : ''}
-          <h1>${esc([P.nom, P.prenom].filter(Boolean).join(' '))}</h1>
+          <div class="name-row"><h1>${esc([P.nom, P.prenom].filter(Boolean).join(' '))}</h1>${tr(P.badge) ? `<span class="eyebrow">${esc(tr(P.badge))}</span>` : ''}</div>
           ${tr(P.accroche) ? `<p class="lead">${rich(tr(P.accroche))}</p>` : ''}
           <div class="actions">${btns}</div>
           ${meta.length ? `<div class="meta">${meta.map(([i, x]) => `<span>${svg(ICONS[i])}${esc(x)}</span>`).join('')}</div>` : ''}
@@ -172,7 +172,7 @@
         if (!rows.length) return '';
         return `<div class="card looking">
           <div class="looking-h"><span class="pulse"></span><h2>${t('looking')}</h2></div>
-          <dl>${rows.map(([i, k, v]) => `<div><dt>${svg(ICONS[i])}${t(k)}</dt><dd>${esc(tr(v))}</dd></div>`).join('')}</dl>
+          <dl style="--n:${rows.length}">${rows.map(([i, k, v]) => `<div><dt>${svg(ICONS[i])}${t(k)}</dt><dd>${esc(tr(v))}</dd></div>`).join('')}</dl>
           ${P.email ? `<a class="btn primary" href="mailto:${esc(P.email)}">${svg(ICONS.mail)}${t('me')}</a>` : ''}
         </div>`;
       } },
@@ -300,9 +300,9 @@
               <div class="cert-dates">${C.fmtDate(c.date, lang) ? `<span class="date">${svg(ICONS.cal)}${esc(C.fmtDate(c.date, lang))}</span>` : ''}${exp ? `<small>${t('validUntil')} ${esc(exp)}</small>` : ''}</div>
             </div>`;
           }).join('')}</div>` : '') +
-          (langs.length || ints.length ? `<div class="extra">
-            ${langs.length ? `<div class="card"><h3>${svg(ICONS.globe)}${t('langues')}</h3><ul class="kv">${langs.map(l => `<li><span>${esc(tr(l.langue))}</span><b>${esc(tr(l.niveau))}</b></li>`).join('')}</ul></div>` : ''}
-            ${ints.length ? `<div class="card"><h3>${svg(ICONS.heart)}${t('interets')}</h3><div class="chips">${ints.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>` : ''}
+          (langs.length || ints.length ? `<div class="extra rows">
+            ${langs.length ? `<div class="card skill-row"><h3>${svg(ICONS.globe)}${t('langues')}</h3><div class="chips">${langs.map(l => `<span class="chip lang-chip"><b>${esc(tr(l.langue))}</b>${tr(l.niveau) ? ` · ${esc(tr(l.niveau))}` : ''}</span>`).join('')}</div></div>` : ''}
+            ${ints.length ? `<div class="card skill-row"><h3>${svg(ICONS.heart)}${t('interets')}</h3><div class="chips">${ints.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>` : ''}
           </div>` : '');
       } },
       libres: { html: () => {
