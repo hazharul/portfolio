@@ -1,20 +1,18 @@
 {
   "titre": {
     "fr": "Formation",
-    "en": "Training",
-    "auto": true
+    "en": "Education"
   },
   "sous_titre": {
-    "fr": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
-    "en": "A work-study course, from Bac Pro to engineering diploma.",
+    "fr": "",
+    "en": "",
     "auto": true
   },
   "items": [
     {
       "diplome": {
         "fr": "Diplôme d'ingénieur – Génie Industriel & Supply Chain et Numérique",
-        "en": "Engineering degree – Industrial & Supply Chain and Digital Engineering",
-        "auto": true
+        "en": "Engineering Degree - Industrial, Supply Chain, and Digital Engineering"
       },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
       "lieu": "Champs-sur-Marne",
@@ -33,8 +31,7 @@
       "obtenu": false,
       "details": {
         "fr": "",
-        "en": "Supply Chain & Digital specialisation",
-        "auto": true
+        "en": ""
       },
       "apprentissage": true,
       "en_cours": true,
