@@ -54,12 +54,11 @@
     },
     {
       "titre": {
-        "fr": "Standardisation des programmes de caméras de contrôle",
-        "en": "Standardization of control camera programs",
-        "auto": true
+        "fr": "Standardisation des programmes des caméras de contrôle qualité",
+        "en": "Standardization of Quality Control Camera Programs "
       },
       "annee": "2024",
-      "icone": "camera",
+      "icone": "outil",
       "image": "",
       "description": {
         "fr": "",
@@ -67,19 +66,17 @@
       },
       "points": [
         {
-          "fr": "Harmonisation des équipements de contrôle sur les lignes d'échantillons",
-          "en": "Harmonization of control equipment on sample lines",
-          "auto": true
+          "fr": "Harmonisation des programme de contrôle sur les lignes d'échantillons",
+          "en": "Harmonization of inspection programs for sample lines",
+          "stale": true
         },
         {
           "fr": "Standardisation des processus et amélioration de la qualité",
-          "en": "Process standardization and quality improvement",
-          "auto": true
+          "en": "Process Standardization and Quality Improvement"
         },
         {
           "fr": "Opérateurs plus efficaces, moins d'erreurs et un gain de temps",
-          "en": "More efficient operators, fewer errors and saving time",
-          "auto": true
+          "en": "More efficient operators, fewer errors, and time savings"
         }
       ],
       "resultat": {
