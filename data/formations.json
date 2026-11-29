@@ -1,19 +1,19 @@
 {
   "titre": {
     "fr": "Formation",
-    "en": "Education",
+    "en": "Training",
     "auto": true
   },
   "sous_titre": {
     "fr": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
-    "en": "A work-study path, from vocational baccalaureate to engineering degree.",
+    "en": "A work-study course, from Bac Pro to engineering diploma.",
     "auto": true
   },
   "items": [
     {
       "diplome": {
         "fr": "Diplôme d'ingénieur – Génie Industriel & Supply Chain et Numérique",
-        "en": "Engineering degree – Industrial Engineering",
+        "en": "Engineering degree – Industrial & Supply Chain and Digital Engineering",
         "auto": true
       },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
@@ -44,7 +44,7 @@
     {
       "diplome": {
         "fr": "BTS Maintenance des Systèmes – Option A Systèmes de Production",
-        "en": "BTS in Systems Maintenance – Option A (2-year technical degree)",
+        "en": "BTS Systems Maintenance – Option A Production Systems",
         "auto": true
       },
       "etablissement": "Lycée Robert Schuman",
@@ -59,13 +59,13 @@
       },
       "badge": {
         "fr": "Obtenu",
-        "en": "Obtained",
+        "en": "Got",
         "auto": true
       },
       "obtenu": true,
       "details": {
         "fr": "L'Oréal",
-        "en": "Production systems, apprenticeship at L'Oréal",
+        "en": "L'Oreal",
         "auto": true
       },
       "apprentissage": true,
@@ -76,7 +76,7 @@
     {
       "diplome": {
         "fr": "Bac Pro Maintenance des Systèmes de Production Connectés",
-        "en": "Vocational Baccalaureate MSPC",
+        "en": "Bac Pro Maintenance of Connected Production Systems",
         "auto": true
       },
       "etablissement": "Lycée Professionnel Voillaume",
@@ -91,7 +91,7 @@
       },
       "badge": {
         "fr": "Mention Très Bien",
-        "en": "Highest honours",
+        "en": "Very good mention",
         "auto": true
       },
       "obtenu": true,
