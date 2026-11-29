@@ -26,18 +26,6 @@
     },
     {
       "valeur": {
-        "fr": "Mention Très Bien",
-        "en": "Very good mention",
-        "auto": true
-      },
-      "libelle": {
-        "fr": "au Bac Pro MSPC",
-        "en": "at the Bac Pro MSPC",
-        "auto": true
-      }
-    },
-    {
-      "valeur": {
         "fr": "B2V",
         "en": "B2V",
         "auto": true
