@@ -36,12 +36,13 @@
       "apprentissage": true,
       "en_cours": true,
       "masque": false,
-      "id": "f-6081eb"
+      "id": "f-6081eb",
+      "images": []
     },
     {
       "diplome": {
         "fr": "BTS Maintenance des Systèmes – Option A Systèmes de Production",
-        "en": "BTS in Systems Maintenance, Production Systems option (Associate Degree level)"
+        "en": "BTS in Systems Maintenance, Option A : Production Systems (Associate Degree level)"
       },
       "etablissement": "Lycée Robert Schuman",
       "lieu": "Dugny",
@@ -67,7 +68,8 @@
       "apprentissage": true,
       "en_cours": false,
       "masque": false,
-      "id": "f-c979c4"
+      "id": "f-c979c4",
+      "images": []
     },
     {
       "diplome": {
@@ -97,7 +99,8 @@
       "apprentissage": false,
       "en_cours": false,
       "masque": false,
-      "id": "f-e9ca28"
+      "id": "f-e9ca28",
+      "images": []
     }
   ]
 }
