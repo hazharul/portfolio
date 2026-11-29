@@ -49,7 +49,12 @@
       "id": "p-fd4fc3",
       "entreprise": "L'Oréal",
       "experience_id": "e-fab12b",
-      "formation_id": "f-c979c4"
+      "formation_id": "f-c979c4",
+      "images": [
+        "assets/uploads/1795982631883-aaf4-image1.png",
+        "assets/uploads/1795982631885-674e-image3.png",
+        "assets/uploads/1795982620111-b3ec-capture-d-ecran-2026-11-29-203902.png"
+      ]
     },
     {
       "titre": {
@@ -90,7 +95,8 @@
       "id": "p-c7e998",
       "entreprise": "L'Oréal",
       "experience_id": "e-fab12b",
-      "formation_id": "f-c979c4"
+      "formation_id": "f-c979c4",
+      "images": []
     }
   ]
 }
