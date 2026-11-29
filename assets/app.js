@@ -185,7 +185,7 @@
         const items = C.sortRecent(shown(s.items), 'debut', 'fin');
         if (!items.length) return '';
         /* Accordéon : un clic ouvre l'expérience et montre ses projets (la plus récente est ouverte). */
-        return head(s, t('parcours')) + `<p class="acc-hint">${t('openRole')}</p><div class="acc">${items.map((e, i) => {
+        return head(s, t('parcours')) + `<div class="acc">${items.map((e, i) => {
           const contract = e.contrat && C.contrats[e.contrat] ? C.contrats[e.contrat][lang] : '';
           const sub = [contract, tr(e.precision)].filter(Boolean).join(' · ');
           const projs = projsByExp[e.id] || [];
@@ -220,7 +220,7 @@
         const s = D.projets || {};
         const items = shown(s.items).sort(byYearDesc);
         if (!items.length) return '';
-        return head(s, t('projets')) + `<p class="acc-hint">${t('openProj')}</p><div class="acc">${items.map((p, i) => {
+        return head(s, t('projets')) + `<div class="acc">${items.map((p, i) => {
           const tags = [p.entreprise && `<span class="ptag">${svg(ICONS.usine)}${esc(p.entreprise)}</span>`,
             expsById[p.experience_id] && `<a class="ptag" href="#experiences">${svg(ICONS.case)}${esc(tr(expsById[p.experience_id].poste))}</a>`,
             formsById[p.formation_id] && `<a class="ptag" href="#formations">${svg(ICONS.cap)}${esc(tr(formsById[p.formation_id].diplome))}</a>`].filter(Boolean).join('');
@@ -258,7 +258,7 @@
         const items = C.sortRecent(shown(s.items), 'debut', 'fin');
         if (!items.length) return '';
         /* Même affichage que les expériences : un clic plie / déplie (la plus récente est ouverte). */
-        return head(s, t('formations')) + `<p class="acc-hint">${t('openEdu')}</p><div class="acc">${items.map((f, i) => {
+        return head(s, t('formations')) + `<div class="acc">${items.map((f, i) => {
           const tags = [f.apprentissage ? tag(t('apprentissage')) : '', f.obtenu ? tag(tr(f.badge) || t('obtenu'), 'ok') : (tr(f.badge) ? tag(tr(f.badge)) : ''), f.en_cours ? tag(t('current'), 'cur') : ''].join('');
           const exps = expsByForm[f.id] || [], projs = projsByForm[f.id] || [], certs = certsByForm[f.id] || [];
           const open = i === 0;
