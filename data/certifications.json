@@ -1,12 +1,12 @@
 {
   "titre": {
     "fr": "Certifications & formations complémentaires",
-    "en": "Certifications & additional training",
+    "en": "Additional certifications & training",
     "auto": true
   },
   "sous_titre": {
     "fr": "Habilitations et formations suivies en parallèle du parcours.",
-    "en": "Certifications and training completed alongside my studies.",
+    "en": "Certifications and training followed alongside the course.",
     "auto": true
   },
   "items": [
@@ -18,7 +18,7 @@
       },
       "organisme": {
         "fr": "HAVA 3D Academy (L'Oréal)",
-        "en": "HAVA 3D Academy (L'Oréal)",
+        "en": "HAVA 3D Academy (L’Oreal)",
         "auto": true
       },
       "date": {
@@ -41,12 +41,12 @@
     {
       "titre": {
         "fr": "Habilitation électrique BR – B1V – B2 – B2V",
-        "en": "Electrical clearance BR – B1V – B2 – B2V",
+        "en": "Electrical authorization BR – B1V – B2 – B2V",
         "auto": true
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Lycée Robert Schuman",
+        "en": "Robert Schuman High School",
         "auto": true
       },
       "date": {
@@ -69,12 +69,12 @@
     {
       "titre": {
         "fr": "Sauveteur Secouriste du Travail (SST)",
-        "en": "Workplace First Aid (SST)",
+        "en": "Workplace First Aider (SST)",
         "auto": true
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Lycée Robert Schuman",
+        "en": "Robert Schuman High School",
         "auto": true
       },
       "date": {
@@ -97,7 +97,7 @@
     {
       "titre": {
         "fr": "Certification PIX",
-        "en": "PIX certification",
+        "en": "PIX Certification",
         "auto": true
       },
       "organisme": {
@@ -132,7 +132,7 @@
       },
       "niveau": {
         "fr": "Langue maternelle",
-        "en": "Native",
+        "en": "Native language",
         "auto": true
       }
     },
@@ -152,7 +152,7 @@
   "interets": [
     {
       "fr": "Modélisation 3D",
-      "en": "3D modelling",
+      "en": "3D modeling",
       "auto": true
     },
     {
@@ -167,7 +167,7 @@
     },
     {
       "fr": "Veille sur les technologies industrielles",
-      "en": "Keeping up with industrial technologies",
+      "en": "Monitoring of industrial technologies",
       "auto": true
     }
   ]
