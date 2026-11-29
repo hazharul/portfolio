@@ -415,6 +415,12 @@
   }
 
   /* ---------- Démarrage ---------- */
+  /* La connexion GitHub ne fonctionne que depuis l'adresse Netlify : on y redirige l'administration. */
+  const ADMIN_HOME = 'https://' + CFG.netlifySite + '/admin/';
+  if (location.hostname !== CFG.netlifySite && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    location.replace(ADMIN_HOME + location.hash);
+    return;
+  }
   async function boot() {
     if (!S.token) { showLogin(); return; }
     app.replaceChildren(h('div', { class: 'boot' }, 'Chargement de vos données…'));
