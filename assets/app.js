@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -69,6 +69,7 @@
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"/>',
     cap: '<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'
   };
   const linkedinIcon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>';
@@ -100,7 +101,10 @@
     const cvFile = tr(P.cv_pdf) || (P.cv_pdf && P.cv_pdf.fr) || '';
     const phone = C.formatPhone(P.telephone);
     if (fullName) document.title = fullName + (tr(P.titre) ? ' — ' + tr(P.titre) : '');
-    document.getElementById('brand').innerHTML = `<span>${esc(P.nom)}</span> ${esc(P.prenom)}`;
+    const mono = ((P.prenom || '')[0] || '') + ((P.nom || '')[0] || '');
+    const brand = document.getElementById('brand');
+    brand.innerHTML = `<span class="mono" aria-hidden="true">${esc(mono.toUpperCase())}</span><span class="brand-txt">Portfolio</span>`;
+    brand.setAttribute('aria-label', fullName + ' – ' + (lang === 'en' ? 'back to top' : 'haut de page'));
 
     const meta = [
       tr(P.ville) && ['pin', tr(P.ville)],
@@ -133,8 +137,12 @@
     const head = (s, fallback) => `<div class="sec-head"><h2>${esc(tr(s.titre) || fallback)}</h2>${tr(s.sous_titre) ? `<p class="section-sub">${esc(tr(s.sous_titre))}</p>` : ''}</div>`;
     const bullets = a => { const it = list(a).map(tr).filter(Boolean); return it.length ? `<ul class="bul">${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; };
     const formsById = Object.fromEntries(shown((D.formations || {}).items).filter(f => f.id).map(f => [f.id, f]));
-    const expsByForm = {};
-    for (const e of shown((D.experiences || {}).items)) if (e.formation_id) (expsByForm[e.formation_id] = expsByForm[e.formation_id] || []).push(e);
+    const expsById = Object.fromEntries(shown((D.experiences || {}).items).filter(e => e.id).map(e => [e.id, e]));
+    const expsByForm = {}, projsByForm = {}, projsByExp = {};
+    const push = (m, k, v) => { if (k) (m[k] = m[k] || []).push(v); };
+    for (const e of shown((D.experiences || {}).items)) push(expsByForm, e.formation_id, e);
+    for (const p of shown((D.projets || {}).items)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
+    const projA = p => `<a href="#projets">${esc(tr(p.titre))}</a>`;
     const linkLine = (icon, label, items) => items.length ? `<div class="linked">${svg(ICONS[icon])}<span>${label} ${items.join(', ')}</span></div>` : '';
     const datePill = (txt, cur) => txt ? `<span class="date${cur ? ' cur' : ''}">${svg(ICONS.cal)}${esc(txt)}</span>` : '';
 
@@ -170,6 +178,7 @@
               </div>
               ${bullets(e.missions)}
               ${linkLine('cap', t('during'), formsById[e.formation_id] ? [`<a href="#formations">${esc(tr(formsById[e.formation_id].diplome))}</a>`] : [])}
+              ${linkLine('tool', t('projectsLinked'), (projsByExp[e.id] || []).map(projA))}
             </div></article>`;
         }).join('')}</div>`;
       } },
@@ -184,6 +193,12 @@
               <div><h3>${esc(tr(p.titre))}</h3>${p.annee ? `<span class="year">${esc(p.annee)}</span>` : ''}</div></div>
             ${tr(p.description) ? `<p class="ctx">${esc(tr(p.description))}</p>` : ''}
             ${bullets(p.points)}
+            ${(() => {
+              const tags = [p.entreprise && `<span class="ptag">${svg(ICONS.usine)}${esc(p.entreprise)}</span>`,
+                expsById[p.experience_id] && `<a class="ptag" href="#experiences">${svg(ICONS.case)}${esc(tr(expsById[p.experience_id].poste))}</a>`,
+                formsById[p.formation_id] && `<a class="ptag" href="#formations">${svg(ICONS.cap)}${esc(tr(formsById[p.formation_id].diplome))}</a>`].filter(Boolean);
+              return tags.length ? `<div class="ptags">${tags.join('')}</div>` : '';
+            })()}
             ${tr(p.resultat) ? `<div class="result">${svg(ICONS.check)}<span><b>${t('result')} :</b> ${esc(tr(p.resultat))}</span></div>` : ''}
           </article>`).join('')}</div>`;
       } },
@@ -191,8 +206,8 @@
         const s = D.competences || {};
         const g = list(s.groupes).filter(x => list(x.items).length);
         if (!g.length) return '';
-        return head(s, t('competences')) + `<div class="skills">${g.map(x => `
-          <div class="card"><h3>${esc(tr(x.titre))}</h3><div class="chips">${list(x.items).map(tr).filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>`).join('')}</div>`;
+        return head(s, t('competences')) + `<div class="skills rows">${g.map(x => `
+          <div class="card skill-row"><h3>${esc(tr(x.titre))}</h3><div class="chips">${list(x.items).map(tr).filter(Boolean).map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>`).join('')}</div>`;
       } },
       formations: { nav: 'formations', html: () => {
         const s = D.formations || {};
@@ -210,6 +225,7 @@
               ${tags ? `<div class="tags">${tags}</div>` : ''}
               ${tr(f.details) ? `<p class="ctx">${esc(tr(f.details))}</p>` : ''}
               ${linkLine('case', t('linkedExp'), (expsByForm[f.id] || []).map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
+              ${linkLine('tool', t('projectsLinked'), (projsByForm[f.id] || []).map(projA))}
             </div></article>`;
         }).join('')}</div>`;
       } },

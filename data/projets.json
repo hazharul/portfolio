@@ -44,7 +44,11 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "p-fd4fc3",
+      "entreprise": "L'Oréal",
+      "experience_id": "e-fab12b",
+      "formation_id": "f-c979c4"
     },
     {
       "titre": {
@@ -80,7 +84,11 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "p-c7e998",
+      "entreprise": "L'Oréal",
+      "experience_id": "e-fab12b",
+      "formation_id": "f-c979c4"
     }
   ]
 }

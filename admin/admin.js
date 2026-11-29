@@ -41,6 +41,7 @@
     sort: '<path d="M3 6h13M3 12h9M3 18h5"/><path d="m17 15 3 3 3-3M20 18V6"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M14 4c3-1 6 0 6 0s1 3 0 6l-7 7-6-6Z"/><circle cx="15" cy="9" r="1.5"/>'
   };
   const GH = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
@@ -115,8 +116,24 @@
   ];
   const rangeOf = it => C.fmtRange(it.debut, it.fin, it.en_cours, S.lang);
   const contractOf = it => it.contrat && it.contrat !== 'autre' ? C.contrats[it.contrat][S.lang] : '';
-  const formationOf = it => { const fo = (((S.files.formations || {}).data || {}).items || []).find(x => x.id && x.id === it.formation_id); return fo ? '🎓 ' + (T(fo.diplome) || 'Formation') : 'Sans formation liée'; };
-  const expCount = it => { const n = (((S.files.experiences || {}).data || {}).items || []).filter(e => it.id && e.formation_id === it.id).length; return n ? '💼 ' + n + ' expérience(s) liée(s)' : 'Aucune expérience liée'; };
+  /* Liaisons entre formations, expériences et projets */
+  const itemsOf = f => (((S.files[f] || {}).data || {}).items) || [];
+  const LINK = {
+    formations: { label: it => T(it.diplome) || 'Formation sans titre', icon: '🎓', prefix: 'f-' },
+    experiences: { label: it => (T(it.poste) || 'Expérience') + (T(it.entreprise) ? ' — ' + T(it.entreprise) : ''), icon: '💼', prefix: 'e-' },
+    projets: { label: it => T(it.titre) || 'Projet sans titre', icon: '🛠️', prefix: 'p-' }
+  };
+  const byId = (f, id) => id ? itemsOf(f).find(x => x.id === id) : null;
+  const formationOf = it => { const fo = byId('formations', it.formation_id); return fo ? '🎓 ' + LINK.formations.label(fo) : 'Sans formation liée'; };
+  const countLinks = (it, src, key, word) => { const n = itemsOf(src).filter(x => it.id && x[key] === it.id).length; return n ? n + ' ' + word + (n > 1 ? 's' : '') : ''; };
+  const expCount = it => {
+    const a = countLinks(it, 'experiences', 'formation_id', 'expérience'), b = countLinks(it, 'projets', 'formation_id', 'projet');
+    return a || b ? '🔗 ' + [a, b].filter(Boolean).join(', ') : 'Aucune liaison';
+  };
+  const projLinks = it => {
+    const x = [it.entreprise && '🏢 ' + it.entreprise, byId('experiences', it.experience_id) && '💼 ' + T(byId('experiences', it.experience_id).poste), byId('formations', it.formation_id) && '🎓 ' + T(byId('formations', it.formation_id).diplome)].filter(Boolean);
+    return x.length ? x.join(' · ') : 'Aucune liaison';
+  };
   const SECTION_NAMES = {
     recherche: 'Ce que je recherche', chiffres: 'Chiffres clés', experiences: 'Expériences', projets: 'Projets',
     competences: 'Compétences', formations: 'Formation', certifications: 'Certifications, langues, intérêts',
@@ -186,10 +203,11 @@
           { k: 'contrat', l: 'Type de contrat', type: 'contract' },
           { k: 'precision', l: 'Précision (facultatif)', t: 1, ph: 'Ex. : BTS MS, 2 mois…' },
           { k: 'lieu', l: 'Ville' },
-          { k: 'formation_id', l: 'Formation liée (alternance, stage…)', type: 'link', hint: 'La formation suivie pendant cette expérience. Elle s’affiche aussi sur la fiche de la formation.' },
+          { k: 'formation_id', l: 'Formation liée (alternance, stage…)', type: 'link', target: 'formations', hint: 'La formation suivie pendant cette expérience. Elle s’affiche aussi sur la fiche de la formation.' },
           { k: 'en_cours', l: 'J’occupe ce poste actuellement', type: 'toggle', def: false, redraw: 1 },
           { k: 'debut', l: 'Date de début', type: 'monthyear' },
           { k: 'fin', l: 'Date de fin', type: 'monthyear', showIf: it => !it.en_cours },
+          { k: '_projets', l: 'Projets menés pendant cette expérience', type: 'backlinks', source: 'projets', key: 'experience_id', full: 1 },
           { k: 'missions', l: 'Missions et réalisations', type: 'strings', t: 1, full: 1, add: 'Ajouter une mission', hint: 'Conseil : commencez par un verbe d’action et donnez un résultat chiffré si possible (ex. « Réduit de 20 % les arrêts de la ligne 3 »).' }
         ]
       }]
@@ -197,8 +215,8 @@
     {
       id: 'projets', label: 'Projets', icon: 'tool', desc: 'Vos réalisations et projets industriels.',
       fields: [...HEAD, {
-        k: 'items', l: 'Projets', type: 'list', add: 'Ajouter un projet', hideable: 1,
-        sum: i => [T(i.titre) || 'Nouveau projet', i.annee],
+        k: 'items', l: 'Projets', type: 'list', add: 'Ajouter un projet', hideable: 1, idPrefix: 'p-',
+        sum: i => [T(i.titre) || 'Nouveau projet', [i.annee, projLinks(i)].filter(Boolean).join(' · ')],
         fields: [
           { k: 'titre', l: 'Titre du projet', t: 1, full: 1 },
           { k: 'annee', l: 'Année', type: 'year' },
@@ -207,6 +225,9 @@
               ['engrenage', 'Engrenage'], ['convoyeur', 'Convoyeur'], ['camera', 'Caméra'], ['graphique', 'Graphique'],
               ['outil', 'Outil'], ['usine', 'Usine'], ['logistique', 'Logistique'], ['ampoule', 'Idée']]
           },
+          { k: 'entreprise', l: 'Entreprise', type: 'company', ph: 'Ex. : L’Oréal', hint: 'Choisissez une entreprise de vos expériences ou tapez-en une autre.' },
+          { k: 'experience_id', l: 'Expérience professionnelle liée', type: 'link', target: 'experiences', empty: '— Aucune expérience liée —' },
+          { k: 'formation_id', l: 'Formation / études liées', type: 'link', target: 'formations', full: 1 },
           { k: 'description', l: 'Contexte (facultatif)', type: 'textarea', t: 1, full: 1, ph: 'Le problème de départ, en une ou deux phrases.' },
           { k: 'points', l: 'Ce que j’ai fait', type: 'strings', t: 1, full: 1, add: 'Ajouter une action' },
           { k: 'resultat', l: 'Résultat / impact (facultatif)', t: 1, full: 1, ph: 'Ex. : –30 % d’erreurs de contrôle, poste accessible à 4 opérateurs' },
@@ -241,7 +262,8 @@
           { k: 'obtenu', l: 'Diplôme obtenu', type: 'toggle', def: false },
           { k: 'badge', l: 'Mention ou étiquette (facultatif)', t: 1, ph: 'Ex. : Mention Très Bien' },
           { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' },
-          { k: '_liens', l: 'Expériences liées à cette formation', type: 'backlinks', full: 1, hint: 'Le lien est le même que celui choisi dans la fiche de l’expérience : modifier l’un modifie l’autre.' }
+          { k: '_liens', l: 'Expériences liées à cette formation', type: 'backlinks', source: 'experiences', key: 'formation_id', full: 1, hint: 'Le lien est le même que celui choisi dans la fiche de l’expérience : modifier l’un modifie l’autre.' },
+          { k: '_projets', l: 'Projets liés à cette formation', type: 'backlinks', source: 'projets', key: 'formation_id', full: 1 }
         ]
       }]
     },
@@ -291,6 +313,8 @@
       id: 'contact', label: 'Bloc contact', icon: 'mail', desc: 'Le bloc d’appel au contact en bas de page.',
       fields: [{ k: 'titre', l: 'Titre', t: 1, full: 1 }, { k: 'texte', l: 'Texte', type: 'textarea', t: 1, full: 1 }]
     },
+    { grp: 'Organisation' },
+    { id: 'liaisons', label: 'Liaisons', icon: 'link', desc: 'Schéma visuel des liens entre formations, expériences et projets.' },
     { grp: 'Apparence' },
     {
       id: 'mise_en_page', label: 'Mise en page et style', icon: 'palette', desc: 'Ordre des sections, thème, couleurs, police.',
@@ -319,6 +343,10 @@
   ];
   const SEC = Object.fromEntries(SECTIONS.filter(s => s.id).map(s => [s.id, s]));
   const newId = p => p + Math.random().toString(16).slice(2, 8);
+  function unlinkAll(id) {
+    for (const [src, keys] of [['experiences', ['formation_id']], ['projets', ['formation_id', 'experience_id']]])
+      for (const x of itemsOf(src)) for (const k of keys) if (x[k] === id) { x[k] = ''; touch(src); }
+  }
   function ensureId(item, prefix) { if (item && !item.id) { item.id = newId(prefix); S.newIds.add(item.id); } return item && item.id; }
   const FILES = SECTIONS.filter(s => s.fields).map(s => s.id);
 
@@ -613,7 +641,8 @@
     const sec = SEC[S.view];
     els.title.innerHTML = icon(sec.icon) + '<span></span>';
     els.title.lastChild.textContent = sec.label;
-    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : sectionForm(sec));
+    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : S.view === 'liaisons' ? linksView() : sectionForm(sec));
+    if (S.view === 'liaisons') requestAnimationFrame(() => S.drawLinks && S.drawLinks());
     updateStatus();
   }
 
@@ -626,7 +655,7 @@
         h('p', {}, 'Choisissez une rubrique à modifier. Vos changements ne sont visibles sur le site qu’après avoir cliqué sur « Publier ».'))));
     const cards = h('div', { class: 'cards' });
     for (const s of SECTIONS) {
-      if (!s.fields) continue;
+      if (!s.fields && s.id !== 'liaisons') continue;
       cards.append(h('button', { type: 'button', class: 'qcard', onclick: () => go(s.id) },
         h('span', { class: 'ic', html: icon(s.icon) }),
         h('span', {}, h('b', {}, s.label), h('small', {}, s.desc))));
@@ -671,6 +700,103 @@
           f.auto ? h('p', { class: 'auto-note', html: icon('sort') + '<span>Sur le site, cette liste est triée automatiquement <b>du plus récent au plus ancien</b> d’après les dates.</span>' }) : null,
           body)));
     }
+    return wrap;
+  }
+
+  /* ---------- Page « Liaisons » : schéma + gestion des liens ---------- */
+  function linksView() {
+    const forms = itemsOf('formations'), exps = itemsOf('experiences'), projs = itemsOf('projets');
+    [...forms].forEach(x => ensureId(x, 'f-')); exps.forEach(x => ensureId(x, 'e-')); projs.forEach(x => ensureId(x, 'p-'));
+    const wrap = h('div', { class: 'lk-page' });
+    wrap.append(h('div', { class: 'lang-note', html: icon('link') + '<span>Chaque trait relie deux éléments. Choisissez les liens directement dans les cartes ; passez la souris sur une carte pour voir ses liens. Les liens s’affichent aussi sur le site public (« Dans le cadre de… », « Expérience associée… »). Pensez à <b>Publier</b>.</span>' }));
+    const board = h('div', { class: 'lk' });
+    const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgEl.setAttribute('class', 'lk-svg');
+    board.append(svgEl);
+    const nodes = new Map();
+    const optSel = (target, value, emptyLabel, onPick) => {
+      const sel = h('select', { class: 'inp sm' }, h('option', { value: '' }, emptyLabel), itemsOf(target).map(x => h('option', { value: x.id }, LINK[target].label(x))));
+      sel.value = value || '';
+      sel.addEventListener('click', e => e.stopPropagation());
+      sel.addEventListener('change', () => onPick(sel.value));
+      return sel;
+    };
+    const openIn = (section, item) => { S.open.add(item); go(section); };
+    const node = (src, it, sub, controls) => {
+      const n = h('div', { class: 'lk-node lk-' + src, 'data-id': it.id },
+        h('div', { class: 'lk-top' }, h('span', { class: 'lk-ic' }, LINK[src].icon),
+          h('div', { class: 'lk-txt' }, h('b', {}, src === 'experiences' ? (T(it.poste) || 'Expérience') : LINK[src].label(it)), h('small', {}, sub)),
+          iconBtn('edit', 'Ouvrir la fiche', e => { e.stopPropagation(); openIn(src, it); })),
+        controls ? h('div', { class: 'lk-ctrl' }, controls) : null,
+        h('span', { class: 'lk-none' }, 'Aucune liaison'));
+      nodes.set(it.id, n);
+      return n;
+    };
+    const col = (title, cls, list) => h('div', { class: 'lk-col ' + cls }, h('div', { class: 'lk-h' }, title, h('small', {}, list.length)), ...list);
+    const changed = (src) => { touch(src); draw(); };
+    const formNodes = C.sortRecent(forms, 'debut', 'fin').map(it => node('formations', it, [frOf(it.etablissement), C.fmtRange(it.debut, it.fin, false, S.lang)].filter(Boolean).join(' · ')));
+    const expNodes = C.sortRecent(exps, 'debut', 'fin').map(it => node('experiences', it, [T(it.entreprise), C.fmtRange(it.debut, it.fin, it.en_cours, S.lang)].filter(Boolean).join(' · '),
+      [h('label', {}, '🎓 Formation', optSel('formations', it.formation_id, '— Aucune —', v => { it.formation_id = v; changed('experiences'); }))]));
+    const projNodes = projs.map(it => {
+      const ent = h('input', { class: 'inp sm', value: it.entreprise || '', placeholder: 'Entreprise', list: 'lk-co' });
+      ent.addEventListener('click', e => e.stopPropagation());
+      ent.addEventListener('input', () => { it.entreprise = ent.value; touch('projets'); });
+      return node('projets', it, [it.annee].filter(Boolean).join(' · '), [
+        h('label', {}, '🏢 Entreprise', ent),
+        h('label', {}, '💼 Expérience', optSel('experiences', it.experience_id, '— Aucune —', v => { it.experience_id = v; changed('projets'); })),
+        h('label', {}, '🎓 Formation', optSel('formations', it.formation_id, '— Aucune —', v => { it.formation_id = v; changed('projets'); }))]);
+    });
+    board.append(
+      col('🎓 Formations', 'c1', formNodes),
+      col('💼 Expériences', 'c2', expNodes),
+      col('🛠️ Projets', 'c3', projNodes),
+      h('datalist', { id: 'lk-co' }, [...new Set(exps.map(e => frOf(e.entreprise)).filter(Boolean))].map(n => h('option', { value: n }))));
+    wrap.append(board);
+
+    const edges = () => {
+      const out = [];
+      for (const e of exps) if (e.formation_id && nodes.has(e.formation_id)) out.push([e.id, e.formation_id, 'ef']);
+      for (const p of projs) {
+        if (p.experience_id && nodes.has(p.experience_id)) out.push([p.id, p.experience_id, 'pe']);
+        if (p.formation_id && nodes.has(p.formation_id)) out.push([p.id, p.formation_id, 'pf']);
+      }
+      return out;
+    };
+    function draw() {
+      if (!board.isConnected) return;
+      const B = board.getBoundingClientRect();
+      svgEl.setAttribute('width', B.width); svgEl.setAttribute('height', B.height);
+      svgEl.replaceChildren();
+      const E = edges();
+      const linkedIds = new Set(E.flat());
+      nodes.forEach((n, id) => n.classList.toggle('alone', !linkedIds.has(id)));
+      for (const [a, b, kind] of E) {
+        const ra = nodes.get(a).getBoundingClientRect(), rb = nodes.get(b).getBoundingClientRect();
+        const x1 = ra.left - B.left, y1 = ra.top - B.top + 26, x2 = rb.right - B.left, y2 = rb.top - B.top + 26;
+        const dx = Math.max(40, (x1 - x2) / 2);
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', `M${x1},${y1} C${x1 - dx},${y1} ${x2 + dx},${y2} ${x2},${y2}`);
+        p.setAttribute('class', 'lk-line ' + kind);
+        p.dataset.a = a; p.dataset.b = b;
+        svgEl.append(p);
+        for (const [x, y] of [[x1, y1], [x2, y2]]) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 4); c.setAttribute('class', 'lk-dot ' + kind);
+          c.dataset.a = a; c.dataset.b = b; svgEl.append(c);
+        }
+      }
+    }
+    S.drawLinks = draw;
+    board.addEventListener('mouseover', e => {
+      const n = e.target.closest('.lk-node'); if (!n) return;
+      const id = n.dataset.id;
+      const rel = new Set([id]);
+      svgEl.querySelectorAll('.lk-line').forEach(l => { const on = l.dataset.a === id || l.dataset.b === id; l.classList.toggle('hl', on); if (on) { rel.add(l.dataset.a); rel.add(l.dataset.b); } });
+      svgEl.querySelectorAll('.lk-dot').forEach(c => c.classList.toggle('hl', c.dataset.a === id || c.dataset.b === id));
+      board.classList.add('focus');
+      nodes.forEach((m, k) => m.classList.toggle('hl', rel.has(k)));
+    });
+    board.addEventListener('mouseleave', () => { board.classList.remove('focus'); nodes.forEach(m => m.classList.remove('hl')); svgEl.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); });
+    if (window.ResizeObserver) new ResizeObserver(() => draw()).observe(board);
     return wrap;
   }
 
@@ -771,32 +897,42 @@
       case 'image': case 'file':
         return wrapF(fileCtrl(f, obj, file, changed));
       case 'link': {
-        const forms = ((S.files.formations || {}).data || {}).items || [];
+        const target = f.target || 'formations';
         const sel = h('select', { id, class: 'inp' },
-          h('option', { value: '' }, '— Aucune formation liée —'),
-          forms.map(fo => { ensureId(fo, 'f-', 'formations'); return h('option', { value: fo.id }, T(fo.diplome) || 'Formation sans titre'); }));
+          h('option', { value: '' }, f.empty || '— Aucune formation liée —'),
+          itemsOf(target).map(it => { ensureId(it, LINK[target].prefix); return h('option', { value: it.id }, LINK[target].label(it)); }));
         sel.value = obj[f.k] || '';
-        sel.addEventListener('change', () => { obj[f.k] = sel.value; if (S.newIds.has(sel.value)) touch('formations'); changed(); });
+        sel.addEventListener('change', () => { obj[f.k] = sel.value; if (S.newIds.has(sel.value)) touch(target); changed(); });
         return wrapF(sel);
       }
       case 'backlinks': {
-        ensureId(obj, 'f-', file);
-        const exps = ((S.files.experiences || {}).data || {}).items || [];
+        const own = file;
+        ensureId(obj, LINK[own].prefix);
+        const src = f.source, key = f.key;
         const box = h('div', { class: 'backlinks' });
         const draw = () => {
-          const linked = exps.filter(e => e.formation_id && e.formation_id === obj.id);
-          const others = exps.filter(e => e.formation_id !== obj.id);
-          const chips = h('div', { class: 'chips-ed' }, linked.length ? linked.map(e => h('span', { class: 'chip-ed' },
-            h('span', { class: 'chip-txt' }, '💼 ' + (T(e.poste) || 'Expérience') + (T(e.entreprise) ? ' — ' + T(e.entreprise) : '')),
-            h('button', { type: 'button', class: 'chip-x', title: 'Retirer le lien', 'aria-label': 'Retirer le lien', onclick: () => { e.formation_id = ''; touch('experiences'); changed(); draw(); } }, '×')))
-            : h('span', { class: 'hint' }, 'Aucune expérience liée à cette formation.'));
-          const sel = h('select', { class: 'inp' }, h('option', { value: '' }, '🔗 Lier une expérience…'),
-            others.map(e => { ensureId(e, 'e-', 'experiences'); return h('option', { value: e.id }, (T(e.poste) || 'Expérience') + (T(e.entreprise) ? ' — ' + T(e.entreprise) : '') + (e.formation_id ? ' (déjà liée à une autre formation)' : '')); }));
-          sel.addEventListener('change', () => { const e = exps.find(x => x.id === sel.value); if (!e) return; e.formation_id = obj.id; touch('experiences'); if (S.newIds.has(obj.id)) touch(file); changed(); draw(); });
+          const all = itemsOf(src);
+          const linked = all.filter(x => x[key] && x[key] === obj.id);
+          const others = all.filter(x => x[key] !== obj.id);
+          const chips = h('div', { class: 'chips-ed' }, linked.length ? linked.map(x => h('span', { class: 'chip-ed' },
+            h('span', { class: 'chip-txt' }, LINK[src].icon + ' ' + LINK[src].label(x)),
+            h('button', { type: 'button', class: 'chip-x', title: 'Retirer le lien', 'aria-label': 'Retirer le lien', onclick: () => { x[key] = ''; touch(src); changed(); draw(); } }, '×')))
+            : h('span', { class: 'hint' }, 'Aucun élément lié pour le moment.'));
+          const sel = h('select', { class: 'inp' }, h('option', { value: '' }, '🔗 Lier ' + (src === 'projets' ? 'un projet' : 'une expérience') + '…'),
+            others.map(x => { ensureId(x, LINK[src].prefix); return h('option', { value: x.id }, LINK[src].label(x) + (x[key] ? ' (déjà lié ailleurs)' : '')); }));
+          sel.addEventListener('change', () => { const x = all.find(y => y.id === sel.value); if (!x) return; x[key] = obj.id; touch(src); if (S.newIds.has(obj.id)) touch(own); changed(); draw(); });
           box.replaceChildren(chips, sel);
         };
         draw();
         return wrapF(box);
+      }
+      case 'company': {
+        const names = [...new Set(itemsOf('experiences').map(e => frOf(e.entreprise)).filter(Boolean))];
+        const listId = 'co' + Math.random().toString(36).slice(2, 8);
+        const inp = h('input', { id, class: 'inp', list: listId, placeholder: f.ph || '' });
+        inp.value = obj[f.k] || '';
+        inp.addEventListener('input', () => { obj[f.k] = inp.value; changed(); });
+        return wrapF(h('div', {}, inp, h('datalist', { id: listId }, names.map(n => h('option', { value: n })))));
       }
       default: {
         const inp = h('input', { id, class: 'inp', type: f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : 'text', placeholder: ph });
@@ -980,7 +1116,7 @@
         if (!f.noDup) acts.append(iconBtn('copy', 'Dupliquer', stop(() => { const c = JSON.parse(JSON.stringify(it)); if (c.id) c.id = newId(c.id.slice(0, 2)); arr.splice(i + 1, 0, c); S.open.add(c); touch(file); draw(c); onCount(); })));
         acts.append(iconBtn('trash', 'Supprimer', stop(() => { if (confirm('Supprimer « ' + (f.sum(it)[0] || 'cet élément') + ' » ?')) {
           arr.splice(i, 1); touch(file);
-          if (file === 'formations' && it.id) for (const e of ((S.files.experiences || {}).data || {}).items || []) if (e.formation_id === it.id) { e.formation_id = ''; touch('experiences'); }
+          if (it.id) unlinkAll(it.id);
           draw(); onCount();
         } }), 'del'));
         card.append(h('div', { class: 'item-h', onclick: toggle }, h('span', { class: 'num' }, i + 1), h('div', { class: 'sum' }, sumB, sumS), acts), body);

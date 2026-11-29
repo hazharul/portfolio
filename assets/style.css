@@ -198,3 +198,21 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
 .linked{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted)}
 .linked svg{width:16px;height:16px;color:var(--accent)}
 .linked a{font-weight:600}
+
+/* Barre : monogramme au lieu du nom */
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand .mono{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:.85rem;font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,var(--accent-l),color-mix(in srgb,var(--accent-l) 55%,var(--accent-2-l)));box-shadow:0 4px 14px color-mix(in srgb,var(--accent-l) 35%,transparent)}
+.brand .brand-txt{color:var(--on-navy-2);font-weight:600;font-size:.9rem;letter-spacing:.02em}
+@media (max-width:520px){.brand .brand-txt{display:none}}
+
+/* Compétences en lignes */
+.skills.rows{grid-template-columns:1fr;gap:12px}
+.skill-row{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start;padding:18px 22px}
+.skill-row h3{margin:6px 0 0;font-size:1rem}
+@media (max-width:700px){.skill-row{grid-template-columns:1fr;gap:10px}}
+
+/* Liens d'un projet */
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ptag{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--surface-2);color:var(--muted)}
+a.ptag:hover{color:var(--accent)}
+.ptag svg{width:14px;height:14px}
