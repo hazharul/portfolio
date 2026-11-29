@@ -347,39 +347,45 @@
     return r.content.sha;
   }
 
-  /* ---------- Connexion (GitHub via Netlify) ---------- */
-  function startLogin(errEl) {
+  /* ---------- Connexion (GitHub via Netlify) ----------
+     La page de connexion de GitHub coupe parfois le lien entre la petite fenêtre et cette page.
+     Dans ce cas, la connexion GitHub est faite mais ne revient pas : on propose alors
+     « Terminer la connexion », qui rouvre la fenêtre ; GitHub étant déjà connecté, elle aboutit tout de suite. */
+  let authPopup = null, authUI = null, authDone = false;
+  window.addEventListener('message', e => {
+    if (e.origin !== CFG.authBase || typeof e.data !== 'string') return;
+    if (e.data === 'authorizing:github') { try { (e.source || authPopup).postMessage(e.data, e.origin); } catch (er) {} return; }
+    const m = e.data.match(/^authorization:github:(success|error):(.+)$/s);
+    if (!m || authDone) return;
+    let d = {}; try { d = JSON.parse(m[2]); } catch (er) {}
+    try { (e.source || authPopup).close(); } catch (er) {}
+    if (m[1] === 'success' && d.token) {
+      authDone = true;
+      S.token = d.token;
+      try { localStorage.setItem(TOKEN_KEY, d.token); } catch (er) {}
+      boot();
+    } else if (authUI) {
+      authUI.err.textContent = 'Connexion refusée : ' + (d.message || d.error || 'erreur inconnue');
+    }
+  });
+
+  function startLogin(ui) {
+    authUI = ui; authDone = false;
     const url = `${CFG.authBase}/auth?provider=github&site_id=${encodeURIComponent(CFG.netlifySite)}&scope=repo`;
     const w = 620, hh = 720;
     const left = window.screenX + (window.outerWidth - w) / 2, top = window.screenY + (window.outerHeight - hh) / 2;
-    const popup = window.open(url, 'Netlify Authorization', `width=${w},height=${hh},left=${left},top=${top}`);
-    if (!popup) { errEl.textContent = 'La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour ce site.'; return; }
-    errEl.textContent = '';
-    let done = false;
-    const hint = 'Si la petite fenêtre reste bloquée sur « Authorized », fermez-la puis cliquez à nouveau sur « Se connecter avec GitHub » : le deuxième essai passe directement.';
-    const slow = setTimeout(() => { if (!done) errEl.textContent = hint; }, 9000);
+    authPopup = window.open(url, 'gh-auth-' + Date.now(), `width=${w},height=${hh},left=${left},top=${top}`);
+    if (!authPopup) { ui.err.textContent = 'La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour ce site, puis réessayez.'; return; }
+    ui.err.textContent = '';
+    ui.step2.hidden = true;
+    const started = Date.now();
+    const showStep2 = () => { if (!authDone) { ui.step2.hidden = false; ui.main.hidden = true; } };
+    const timer = setTimeout(showStep2, 12000);
     const watch = setInterval(() => {
-      if (done) { clearInterval(watch); return; }
-      if (popup.closed) { clearInterval(watch); clearTimeout(slow); errEl.textContent = 'Connexion non terminée. Cliquez à nouveau sur « Se connecter avec GitHub ».'; }
-    }, 700);
-    const onMsg = e => {
-      if (e.origin !== CFG.authBase || typeof e.data !== 'string') return;
-      if (e.data === 'authorizing:github') { popup.postMessage(e.data, e.origin); return; }
-      const m = e.data.match(/^authorization:github:(success|error):(.+)$/s);
-      if (!m) return;
-      window.removeEventListener('message', onMsg);
-      done = true; clearTimeout(slow); clearInterval(watch);
-      try { popup.close(); } catch (er) {}
-      let d = {}; try { d = JSON.parse(m[2]); } catch (er) {}
-      if (m[1] === 'success' && d.token) {
-        S.token = d.token;
-        try { localStorage.setItem(TOKEN_KEY, d.token); } catch (er) {}
-        boot();
-      } else {
-        errEl.textContent = 'Connexion refusée : ' + (d.message || d.error || 'erreur inconnue');
-      }
-    };
-    window.addEventListener('message', onMsg);
+      if (authDone) { clearInterval(watch); clearTimeout(timer); return; }
+      if (authPopup.closed) { clearInterval(watch); clearTimeout(timer); showStep2(); }
+    }, 600);
+    void started;
   }
 
   function logout() {
@@ -391,13 +397,20 @@
 
   function showLogin(msg = '') {
     const err = h('div', { class: 'login-err' }, msg);
+    const ui = { err };
+    ui.main = h('button', { class: 'btn-gh', type: 'button', html: GH + '<span>Se connecter avec GitHub</span>', onclick: () => startLogin(ui) });
+    ui.step2 = h('div', { class: 'step2', hidden: true },
+      h('div', { class: 'step2-ic' }, '2'),
+      h('b', {}, 'Dernière étape'),
+      h('p', {}, 'Une fois connecté à GitHub dans la petite fenêtre (même si elle reste sur « Authorized » ou ne se ferme pas), fermez-la puis cliquez ici :'),
+      h('button', { class: 'btn-gh', type: 'button', html: GH + '<span>Terminer la connexion</span>', onclick: () => startLogin(ui) }),
+      h('button', { class: 'linkish', type: 'button', onclick: () => { ui.step2.hidden = true; ui.main.hidden = false; } }, 'Recommencer depuis le début'));
     app.replaceChildren(h('div', { class: 'login' },
       h('div', { class: 'login-card' },
         h('img', { class: 'logo', src: '../assets/uploads/photo.jpg', alt: '', onerror: e => e.target.remove() }),
         h('h1', {}, 'Administration du portfolio'),
         h('p', {}, 'Connectez-vous avec votre compte GitHub pour modifier votre portfolio.'),
-        h('button', { class: 'btn-gh', type: 'button', html: GH + '<span>Se connecter avec GitHub</span>', onclick: () => startLogin(err) }),
-        err,
+        ui.main, ui.step2, err,
         h('div', { class: 'login-foot' }, h('a', { href: '../' }, '← Retour au site')))));
   }
 

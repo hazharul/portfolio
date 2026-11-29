@@ -192,3 +192,12 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
 .chip-ed .chip-x:hover{color:var(--danger)}
 .skill-add{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
 @media (max-width:900px){.skill-add{grid-template-columns:1fr auto}.skill-add select{grid-column:1/-1}}
+
+/* Connexion : étape 2 */
+.step2{border:1px solid #cddbff;background:var(--accent-soft);border-radius:12px;padding:18px;text-align:center}
+.step2[hidden]{display:none}
+.step2-ic{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;margin:0 auto 8px}
+.step2 b{display:block;font-size:15px}
+.step2 p{margin:6px 0 14px;font-size:13px;color:#334155}
+.linkish{border:0;background:transparent;color:var(--muted);font-size:12.5px;margin-top:10px;cursor:pointer;text-decoration:underline}
+.btn-gh[hidden]{display:none}
