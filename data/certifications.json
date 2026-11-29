@@ -12,6 +12,32 @@
   "items": [
     {
       "titre": {
+        "fr": "",
+        "en": ""
+      },
+      "organisme": {
+        "fr": "",
+        "en": ""
+      },
+      "date": {
+        "mois": "",
+        "annee": ""
+      },
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "",
+      "formation_id": "",
+      "description": {
+        "fr": "",
+        "en": ""
+      },
+      "masque": false,
+      "id": "c-e1ad59"
+    },
+    {
+      "titre": {
         "fr": "Formation 3D",
         "en": "3D training",
         "auto": true
@@ -78,7 +104,7 @@
         "auto": true
       },
       "date": {
-        "mois": "",
+        "mois": 11,
         "annee": "2025"
       },
       "description": {
@@ -88,8 +114,8 @@
       "masque": false,
       "id": "c-245ec3",
       "expiration": {
-        "mois": "",
-        "annee": ""
+        "mois": 11,
+        "annee": "2027"
       },
       "experience_id": "",
       "formation_id": "f-c979c4"
@@ -106,18 +132,19 @@
         "auto": true
       },
       "date": {
-        "mois": "",
+        "mois": 3,
         "annee": "2024"
       },
       "description": {
         "fr": "",
-        "en": ""
+        "en": "",
+        "auto": true
       },
       "masque": false,
       "id": "c-497ed3",
       "expiration": {
-        "mois": "",
-        "annee": ""
+        "mois": 3,
+        "annee": "2027"
       },
       "experience_id": "",
       "formation_id": "f-e9ca28"
