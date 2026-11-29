@@ -12,16 +12,16 @@
   "items": [
     {
       "titre": {
-        "fr": "Intégration d'un convoyeur pour des opérateurs autistes",
-        "en": "Integration of a conveyor for autistic operators",
-        "auto": true
+        "fr": "Intégration d'un convoyeur motorisé et d'un poste de travail ergonomique pour l'équipe GLORIA",
+        "en": "Integration of a motorized conveyor and an ergonomic workstation for the GLORIA team",
+        "stale": true
       },
       "annee": "2026",
       "icone": "convoyeur",
-      "image": "",
+      "image": "assets/uploads/1795981166239-capture-d-ecran-2026-11-29-203902.png",
       "description": {
-        "fr": "",
-        "en": ""
+        "fr": "En sortie de la cellophaneuse Marden Edwards F067, les opérateurs devaient évacuer les produits de luxe avec une canne. Cela créait des gestes répétitifs, un risque de TMS et un risque de rayures sur les produits.",
+        "en": "At the exit of the Marden Edwards F067 cellophane wrapping machine, operators had to clear luxury products with a hook tool. This caused repetitive strain, musculoskeletal disorder (MSD) risk and product scratching."
       },
       "points": [
         {
@@ -31,18 +31,20 @@
         },
         {
           "fr": "Réduction des contraintes physiques et meilleure accessibilité",
-          "en": "Reduction of physical constraints and better accessibility",
-          "auto": true
+          "en": "Reduced physical strain and improved accessibility"
         },
         {
           "fr": "Contribution à l'inclusion en environnement industriel",
-          "en": "Contribution to inclusion in an industrial environment",
-          "auto": true
+          "en": "Contributing to Inclusion in an Industrial Setting"
+        },
+        {
+          "fr": "Modélisation 3D de l'implantation",
+          "en": "3D Modeling of the Implantation"
         }
       ],
       "resultat": {
-        "fr": "",
-        "en": ""
+        "fr": "Coût final de 9 900 € HT, soit 5 100 € sous le budget de 15 000 €. Retour sur investissement estimé à 10 mois. Zone morte supprimée et canne éliminée.",
+        "en": "Final cost €9,900 excl. VAT, €5,100 under the €15,000 budget. Estimated payback of about 10 months. Dead zone eliminated and hook tool no longer needed."
       },
       "masque": false,
       "id": "p-fd4fc3",
