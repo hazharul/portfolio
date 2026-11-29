@@ -6,14 +6,14 @@
   },
   "sous_titre": {
     "fr": "Des améliorations concrètes, menées sur le terrain chez L'Oréal.",
-    "en": "Concrete improvements carried out on the shop floor at L'Oréal.",
+    "en": "Concrete improvements, carried out on the ground at L'Oréal.",
     "auto": true
   },
   "items": [
     {
       "titre": {
         "fr": "Intégration d'un convoyeur pour des opérateurs autistes",
-        "en": "Conveyor integration for autistic operators",
+        "en": "Integration of a conveyor for autistic operators",
         "auto": true
       },
       "annee": "2026",
@@ -31,12 +31,12 @@
         },
         {
           "fr": "Réduction des contraintes physiques et meilleure accessibilité",
-          "en": "Reduced physical strain and better accessibility",
+          "en": "Reduction of physical constraints and better accessibility",
           "auto": true
         },
         {
           "fr": "Contribution à l'inclusion en environnement industriel",
-          "en": "Contributing to inclusion in an industrial environment",
+          "en": "Contribution to inclusion in an industrial environment",
           "auto": true
         }
       ],
@@ -53,7 +53,7 @@
     {
       "titre": {
         "fr": "Standardisation des programmes de caméras de contrôle",
-        "en": "Standardising inspection camera programs",
+        "en": "Standardization of control camera programs",
         "auto": true
       },
       "annee": "2024",
@@ -66,17 +66,17 @@
       "points": [
         {
           "fr": "Harmonisation des équipements de contrôle sur les lignes d'échantillons",
-          "en": "Harmonised inspection equipment on sample lines",
+          "en": "Harmonization of control equipment on sample lines",
           "auto": true
         },
         {
           "fr": "Standardisation des processus et amélioration de la qualité",
-          "en": "Standardised processes and improved quality",
+          "en": "Process standardization and quality improvement",
           "auto": true
         },
         {
           "fr": "Opérateurs plus efficaces, moins d'erreurs et un gain de temps",
-          "en": "More efficient operators, fewer errors and time saved",
+          "en": "More efficient operators, fewer errors and saving time",
           "auto": true
         }
       ],
