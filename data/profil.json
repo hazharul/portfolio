@@ -45,9 +45,8 @@
       "auto": true
     },
     "duree": {
-      "fr": "6 mois · 2026 – 2029",
-      "en": "6 months · 2026 – 2029",
-      "auto": true
+      "fr": "3 mois",
+      "en": "3 months"
     },
     "rythme": {
       "fr": "",
@@ -60,13 +59,7 @@
     },
     "zone": {
       "fr": "Étranger",
-      "en": "Stranger",
-      "auto": true
+      "en": "Foreign"
     }
-  },
-  "photo_cadrage": {
-    "zoom": 1.18,
-    "x": 50,
-    "y": 22
   }
 }
