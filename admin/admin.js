@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 18h28';
+  const BUILD = '29/11 18h41';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -46,6 +46,9 @@
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     rocket: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M14 4c3-1 6 0 6 0s1 3 0 6l-7 7-6-6Z"/><circle cx="15" cy="9" r="1.5"/>'
   };
   const GH = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
@@ -157,6 +160,7 @@
 
   const SECTIONS = [
     { id: 'accueil', label: 'Tableau de bord', icon: 'home' },
+    { id: 'assistant', label: 'Assistant IA', icon: 'spark', desc: 'Demandez une modification en langage naturel : l’IA la prépare, vous validez.' },
     { grp: 'Contenu' },
     {
       id: 'profil', label: 'Profil et coordonnées', icon: 'user', desc: 'Nom, présentation, photo, CV, contact et ce que vous recherchez.',
@@ -427,18 +431,77 @@ Rules:
     const j = await res.json();
     return (j[0] || []).map(x => x[0]).join('').replace(/<\s*b\s*>\s*/gi, '**').replace(/\s*<\s*\/\s*b\s*>/gi, '**');
   }
-  async function translateTexts(texts) {
-    const key = getClaudeKey();
-    if (key) {
-      try {
-        const out = [];
-        for (let i = 0; i < texts.length; i += 60) out.push(...await claudeTranslate(texts.slice(i, i + 60), key));
-        return out;
-      } catch (e) {
-        if (e.status === 401) toast('Votre clé Claude est refusée : vérifiez-la dans « Réglages de traduction » (tableau de bord). Traduction de base utilisée.', 8000);
-        else toast('Claude indisponible (' + e.message + ') : traduction de base utilisée.', 7000);
+  /* Fournisseurs d'IA : Gemini (clé gratuite Google) ou Claude (payant), clés gardées dans ce navigateur */
+  const GEMINI_KEY = 'portfolio-gemini-key';
+  const getGeminiKey = () => { try { return localStorage.getItem(GEMINI_KEY) || ''; } catch (e) { return ''; } };
+  const aiProvider = () => getClaudeKey() ? 'claude' : getGeminiKey() ? 'gemini' : null;
+  const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  let geminiModel = null;
+  async function geminiJSON(system, msgs, key) {
+    const models = geminiModel ? [geminiModel] : GEMINI_MODELS;
+    let lastErr;
+    for (const m of models) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: msgs.map(x => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [{ text: x.text }] })),
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+        })
+      });
+      if (res.status === 404) { lastErr = new Error('modèle ' + m + ' indisponible'); continue; }
+      if (!res.ok) {
+        let msg = ''; try { msg = (await res.json()).error.message; } catch (e) {}
+        throw Object.assign(new Error('Gemini ' + res.status + (msg ? ' – ' + msg : '')), { status: res.status });
       }
-    } else if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée. Pour un anglais de qualité professionnelle, ajoutez une clé Claude dans « Réglages de traduction » (tableau de bord).', 7000); }
+      geminiModel = m;
+      const r = await res.json();
+      const txt = (((r.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+      if (!txt) throw new Error('réponse Gemini vide');
+      return JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g, ''));
+    }
+    throw lastErr || new Error('aucun modèle Gemini disponible');
+  }
+  async function claudeJSON(system, msgs, key, schema) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-opus-5-5', max_tokens: 16000, fallbacks: 'default', system,
+        output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+        messages: msgs.map(x => ({ role: x.role, content: x.text }))
+      })
+    });
+    if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) {} throw Object.assign(new Error('Claude ' + res.status + (m ? ' – ' + m : '')), { status: res.status }); }
+    const r = await res.json();
+    if (r.stop_reason === 'refusal') throw new Error('Claude a refusé cette demande');
+    return JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join(''));
+  }
+  async function geminiTranslate(texts, key) {
+    const r = await geminiJSON(TR_SYSTEM + '\nAnswer only with JSON: {"translations": ["...", ...]}.', [{ role: 'user', text: `Translate each French text in this JSON array into English. Return exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}` }], key);
+    if (!Array.isArray(r.translations) || r.translations.length !== texts.length) throw new Error('réponse Gemini incomplète');
+    return r.translations;
+  }
+  /* Traducteur intégré à Chrome : gratuit, sur l'appareil, sans clé */
+  let chromeTr = null;
+  async function chromeTranslate(texts) {
+    if (!('Translator' in self)) throw new Error('traducteur Chrome absent');
+    if (!chromeTr) {
+      const av = await self.Translator.availability({ sourceLanguage: 'fr', targetLanguage: 'en' });
+      if (av === 'unavailable') throw new Error('traducteur Chrome indisponible');
+      chromeTr = await self.Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en' });
+    }
+    const out = [];
+    for (const t of texts) out.push(await chromeTr.translate(t));
+    return out;
+  }
+  async function translateTexts(texts) {
+    const ck = getClaudeKey(), gk = getGeminiKey();
+    const chunks = async fn => { const out = []; for (let i = 0; i < texts.length; i += 60) out.push(...await fn(texts.slice(i, i + 60))); return out; };
+    if (ck) { try { return await chunks(t => claudeTranslate(t, ck)); } catch (e) { toast('Claude indisponible (' + e.message + ') : autre traducteur utilisé.', 6000); } }
+    if (gk) { try { return await chunks(t => geminiTranslate(t, gk)); } catch (e) { toast('Gemini indisponible (' + e.message + ') : autre traducteur utilisé.', 6000); } }
+    try { return await chromeTranslate(texts); } catch (e) { /* on passe à la traduction de base */ }
+    if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée. Pour un meilleur anglais, ajoutez une clé Gemini gratuite dans « Réglages IA » (tableau de bord).', 7000); }
     const out = new Array(texts.length);
     let next = 0;
     await Promise.all(Array.from({ length: Math.min(4, texts.length) }, async () => {
@@ -627,6 +690,142 @@ Rules:
     setTimeout(() => inp.focus(), 50);
   }
 
+  /* ---------- Assistant IA ----------
+     L'IA reçoit vos données (data/*.json) et votre demande, et renvoie une réponse + une liste
+     d'opérations. Rien n'est modifié tant que vous n'avez pas cliqué sur « Appliquer » ;
+     rien n'est en ligne tant que vous n'avez pas cliqué sur « Publier ». */
+  S.chat = S.chat || [];
+  const AGENT_SCHEMA = {
+    type: 'object', additionalProperties: false, required: ['reply', 'operations'],
+    properties: {
+      reply: { type: 'string' },
+      operations: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['file', 'op', 'path', 'value_json', 'summary'],
+        properties: { file: { type: 'string' }, op: { type: 'string', enum: ['set', 'append', 'insert', 'remove'] }, path: { type: 'array', items: { type: 'string' } }, value_json: { type: 'string' }, summary: { type: 'string' } } } }
+    }
+  };
+  function agentSystem() {
+    const data = {};
+    for (const f of FILES) if (S.files[f]) data[f] = S.files[f].data;
+    const today = new Date().toISOString().slice(0, 10);
+    return `Tu es l'assistant de l'espace d'administration du portfolio professionnel bilingue (FR/EN) d'un apprenti ingénieur en génie industriel. Date du jour : ${today}.
+Tu réponds toujours en français, de façon brève et claire. Tu peux : modifier les données à la demande, et donner des conseils pour rendre le portfolio plus convaincant pour les recruteurs.
+
+DONNÉES ACTUELLES (un objet JSON par fichier) :
+${JSON.stringify(data)}
+
+FORMAT DES DONNÉES :
+- Textes bilingues : {"fr": "...", "en": "..."}. Quand tu écris ou modifies un texte, remplis TOUJOURS fr ET en (anglais naturel et professionnel de CV, pas mot à mot) et ajoute "auto": true.
+- Dates : {"mois": 1-12 ou "", "annee": "2025"}. "en_cours": true pour un poste ou une formation en cours.
+- Identifiants : les éléments de experiences, formations, projets et certifications ont un "id" (préfixes e-, f-, p-, c-). Un nouvel élément doit avoir un id nouveau et unique avec le bon préfixe (ex. "c-" suivi de 6 caractères hexadécimaux).
+- Liens : experiences[].formation_id ; projets[].experience_id, projets[].formation_id, projets[].entreprise (texte) ; certifications[].experience_id, certifications[].formation_id, certifications[].expiration (date, facultative).
+- Contrats (experiences[].contrat) : ${Object.keys(C.contrats).join(', ')}.
+- Un nouvel élément doit avoir les mêmes champs que les éléments existants du même fichier, avec "masque": false.
+
+OPÉRATIONS (champ "operations") :
+- {"file": nom du fichier, "op": "set" | "append" | "insert" | "remove", "path": chemin depuis la racine du fichier (clés et indices, ex. ["items", 0, "poste"]), "value_json": la valeur encodée en chaîne JSON ("" pour remove), "summary": une phrase en français qui décrit le changement}.
+- set : remplace la valeur au chemin. append : ajoute value à la fin du tableau situé au chemin. insert : insère value à l'indice indiqué par le dernier élément du chemin. remove : supprime l'élément au chemin.
+- Ne touche qu'à ce qui est demandé. Si la demande est ambiguë ou qu'il manque une information essentielle, n'invente pas : pose la question dans "reply" et renvoie "operations": [].
+- Pour un simple conseil ou une question, renvoie "operations": [].
+
+Réponds uniquement avec un objet JSON : {"reply": "...", "operations": [...]}.`;
+  }
+  async function askAgent(text) {
+    const p = aiProvider();
+    if (!p) throw new Error('Ajoutez d’abord une clé IA (Gemini gratuite) dans le tableau de bord, partie « Réglages IA ».');
+    const history = S.chat.filter(m => m.role === 'user' || m.role === 'assistant').slice(-10).map(m => ({ role: m.role, text: m.role === 'assistant' ? JSON.stringify({ reply: m.text, operations: (m.ops || []).map(o => ({ summary: o.summary })) }) : m.text }));
+    const msgs = [...history, { role: 'user', text }];
+    const r = p === 'claude' ? await claudeJSON(agentSystem(), msgs, getClaudeKey(), AGENT_SCHEMA) : await geminiJSON(agentSystem(), msgs, getGeminiKey());
+    return { reply: String(r.reply || ''), ops: Array.isArray(r.operations) ? r.operations : [] };
+  }
+  function applyOps(ops) {
+    const snapshot = {};
+    const touched = new Set();
+    for (const o of ops) {
+      if (!FILES.includes(o.file) || !S.files[o.file]) throw new Error('fichier inconnu : ' + o.file);
+      if (!snapshot[o.file]) snapshot[o.file] = JSON.stringify(S.files[o.file].data);
+    }
+    try {
+      for (const o of ops) {
+        const path = Array.isArray(o.path) ? o.path : [];
+        let val; if (o.op !== 'remove') { try { val = JSON.parse(o.value_json); } catch (e) { throw new Error('valeur illisible pour « ' + o.summary + ' »'); } }
+        let node = S.files[o.file].data;
+        const walk = o.op === 'append' ? path : path.slice(0, -1);
+        walk.forEach((k0, i) => {
+          const k = Array.isArray(node) ? Number(k0) : k0;
+          if (node[k] === undefined || node[k] === null) node[k] = (o.op === 'append' && i === walk.length - 1) ? [] : {};
+          node = node[k];
+        });
+        const last0 = o.op === 'append' ? null : path[path.length - 1];
+        const last = Array.isArray(node) ? Number(last0) : last0;
+        if (o.op === 'set') { if (val && typeof val === 'object' && isT(val) && 'fr' in val && !('auto' in val)) val.auto = true; node[last] = val; }
+        else if (o.op === 'append') { if (!Array.isArray(node)) throw new Error('« ' + o.summary + ' » : la cible n’est pas une liste'); node.push(val); }
+        else if (o.op === 'insert') { if (!Array.isArray(node)) throw new Error('« ' + o.summary + ' » : la cible n’est pas une liste'); node.splice(Number(last), 0, val); }
+        else if (o.op === 'remove') { const gone = node[last]; if (Array.isArray(node)) node.splice(last, 1); else delete node[last]; if (gone && typeof gone === 'object' && gone.id) unlinkAll(gone.id); }
+        if (val && typeof val === 'object' && !Array.isArray(val) && LINK[o.file] && !val.id && (o.op === 'append' || o.op === 'insert')) ensureId(val, LINK[o.file].prefix);
+        touched.add(o.file);
+      }
+    } catch (e) {
+      for (const [f, js] of Object.entries(snapshot)) S.files[f].data = JSON.parse(js);
+      throw e;
+    }
+    touched.forEach(f => touch(f));
+    refreshTrCount();
+    return snapshot;
+  }
+  function assistantView() {
+    const wrap = h('div', { class: 'chat-page' });
+    const p = aiProvider();
+    if (!p) wrap.append(h('div', { class: 'lang-note', html: icon('spark') + '<span>Pour activer l’assistant, ajoutez une <b>clé Gemini gratuite</b> dans le tableau de bord (partie « Réglages IA ») : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → « Create API key ».</span>' }));
+    const log = h('div', { class: 'chat-log' });
+    const drawLog = () => {
+      log.replaceChildren();
+      if (!S.chat.length) log.append(h('div', { class: 'chat-empty' },
+        h('b', {}, 'Que voulez-vous modifier ?'),
+        h('p', {}, 'L’assistant prépare les changements en français et en anglais. Vous les vérifiez, puis vous cliquez sur « Appliquer » et « Publier ».'),
+        h('div', { class: 'chat-ex' }, [
+          'Ajoute une certification SST obtenue en mars 2025, valable 2 ans, liée au BTS',
+          'Reformule les missions de mon apprentissage d’ingénieur pour qu’elles soient plus percutantes',
+          'Ajoute la compétence « AMDEC » dans la catégorie Techniques',
+          'Que devrais-je améliorer pour décrocher une alternance ?'
+        ].map(x => h('button', { type: 'button', class: 'chip-ex', onclick: () => { ta.value = x; ta.focus(); } }, x)))));
+      for (const m of S.chat) {
+        const b = h('div', { class: 'msg ' + m.role });
+        b.append(h('div', { class: 'bubble' }, m.text));
+        if (m.ops && m.ops.length) {
+          const st = m.state || 'pending';
+          b.append(h('div', { class: 'ops' },
+            h('div', { class: 'ops-h' }, st === 'applied' ? '✅ Modifications appliquées (pensez à « Publier »)' : st === 'undone' ? '↩️ Modifications annulées' : st === 'error' ? '❌ ' + m.err : '📝 Modifications proposées :'),
+            h('ul', {}, m.ops.map(o => h('li', {}, o.summary || (o.op + ' ' + o.file)))),
+            st === 'pending' ? h('div', { class: 'ops-act' },
+              h('button', { class: 'btn pri sm', type: 'button', onclick: () => { try { m.snapshot = applyOps(m.ops); m.state = 'applied'; } catch (e) { m.state = 'error'; m.err = e.message; } drawLog(); } }, 'Appliquer'),
+              h('button', { class: 'btn sm', type: 'button', onclick: () => { m.state = 'undone'; drawLog(); } }, 'Ignorer')) : null,
+            st === 'applied' ? h('div', { class: 'ops-act' },
+              h('button', { class: 'btn sm', type: 'button', html: icon('undo') + '<span>Annuler ces modifications</span>', onclick: () => { for (const [f, js] of Object.entries(m.snapshot || {})) { S.files[f].data = JSON.parse(js); touch(f); } m.state = 'undone'; refreshTrCount(); drawLog(); } })) : null));
+        }
+        log.append(b);
+      }
+      log.scrollTop = log.scrollHeight;
+    };
+    const ta = h('textarea', { class: 'inp chat-in', rows: 2, placeholder: p ? 'Écrivez votre demande… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)' : 'Ajoutez d’abord une clé IA dans le tableau de bord', disabled: !p });
+    const sendBtn = h('button', { class: 'btn pri', type: 'button', html: icon('send') + '<span>Envoyer</span>', disabled: !p });
+    const send = async () => {
+      const text = ta.value.trim(); if (!text) return;
+      ta.value = ''; S.chat.push({ role: 'user', text });
+      const wait = { role: 'assistant', text: '…', thinking: true }; S.chat.push(wait); drawLog();
+      sendBtn.disabled = true;
+      try { const r = await askAgent(text); Object.assign(wait, { text: r.reply || 'C’est prêt.', ops: r.ops, thinking: false }); }
+      catch (e) { Object.assign(wait, { text: '❌ ' + e.message, thinking: false, role: 'assistant' }); }
+      sendBtn.disabled = false; drawLog(); ta.focus();
+    };
+    sendBtn.addEventListener('click', send);
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+    drawLog();
+    wrap.append(h('div', { class: 'chat' }, log, h('div', { class: 'chat-bar' }, ta, sendBtn),
+      h('div', { class: 'hint', style: 'margin-top:6px' }, 'IA : ' + (p === 'claude' ? 'Claude' : p === 'gemini' ? 'Google Gemini (gratuit)' : 'aucune') + '. Vérifiez toujours les modifications proposées avant de les appliquer.')));
+    if (p) setTimeout(() => ta.focus(), 50);
+    return wrap;
+  }
+
   /* ---------- Démarrage ---------- */
   async function boot() {
     if (!S.token) { showLogin(); return; }
@@ -727,7 +926,7 @@ Rules:
     const sec = SEC[S.view];
     els.title.innerHTML = icon(sec.icon) + '<span></span>';
     els.title.lastChild.textContent = sec.label;
-    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : S.view === 'liaisons' ? linksView() : sectionForm(sec));
+    els.content.replaceChildren(S.view === 'accueil' ? dashboard() : S.view === 'liaisons' ? linksView() : S.view === 'assistant' ? assistantView() : sectionForm(sec));
     if (S.view === 'liaisons') requestAnimationFrame(() => S.drawLinks && S.drawLinks());
     updateStatus();
   }
@@ -741,7 +940,7 @@ Rules:
         h('p', {}, 'Choisissez une rubrique à modifier. Vos changements ne sont visibles sur le site qu’après avoir cliqué sur « Publier ».'))));
     const cards = h('div', { class: 'cards' });
     for (const s of SECTIONS) {
-      if (!s.fields && s.id !== 'liaisons') continue;
+      if (!s.fields && s.id !== 'liaisons' && s.id !== 'assistant') continue;
       cards.append(h('button', { type: 'button', class: 'qcard', onclick: () => go(s.id) },
         h('span', { class: 'ic', html: icon(s.icon) }),
         h('span', {}, h('b', {}, s.label), h('small', {}, s.desc))));
@@ -752,27 +951,37 @@ Rules:
   }
 
   function translationSettings() {
-    const has = !!getClaudeKey();
-    const inp = h('input', { class: 'inp', type: 'password', placeholder: has ? 'Clé enregistrée sur cet appareil ✓' : 'sk-ant-…', autocomplete: 'off', spellcheck: 'false' });
-    const msg = h('div', { class: 'hint' });
-    const save = async () => {
-      const v = inp.value.trim(); if (!v) { msg.textContent = 'Collez d’abord votre clé Claude.'; return; }
-      msg.textContent = 'Test de la clé…';
-      try {
-        const out = await claudeTranslate(['Apprenti technicien de maintenance'], v);
-        try { localStorage.setItem(CLAUDE_KEY, v); } catch (e) {}
-        msg.textContent = '✅ Clé enregistrée sur cet appareil. Test : « ' + out[0] + ' »';
-        inp.value = ''; inp.placeholder = 'Clé enregistrée sur cet appareil ✓';
-      } catch (e) { msg.textContent = '❌ ' + e.message; }
-    };
-    return h('section', { class: 'panel', style: 'margin-top:22px' },
-      h('div', { class: 'panel-h' }, h('h2', {}, '🌐 Réglages de traduction'), h('small', {}, has ? 'Claude (qualité professionnelle)' : 'Traduction de base')),
-      h('div', { class: 'panel-b' },
-        h('p', { style: 'margin:0 0 12px;color:#334155;line-height:1.5' }, 'Le français est traduit en anglais automatiquement. Sans clé, c’est une traduction de base. Avec une clé Claude, l’anglais est rédigé comme par un traducteur professionnel de CV. Créez la clé sur console.anthropic.com (API Keys, avec un peu de crédit) : elle reste uniquement dans ce navigateur.'),
+    const box = h('section', { class: 'panel', style: 'margin-top:22px' });
+    const keyRow = (label, storage, ph, test, help) => {
+      const has = (() => { try { return !!localStorage.getItem(storage); } catch (e) { return false; } })();
+      const inp = h('input', { class: 'inp', type: 'password', placeholder: has ? 'Clé enregistrée sur cet appareil ✓' : ph, autocomplete: 'off', spellcheck: 'false' });
+      const msg = h('div', { class: 'hint' });
+      const save = async () => {
+        const v = inp.value.trim(); if (!v) { msg.textContent = 'Collez d’abord la clé.'; return; }
+        msg.textContent = 'Test de la clé…';
+        try { const out = await test(v); try { localStorage.setItem(storage, v); } catch (e) {} msg.textContent = '✅ Clé enregistrée sur cet appareil. Test : « ' + out + ' »'; inp.value = ''; inp.placeholder = 'Clé enregistrée sur cet appareil ✓'; }
+        catch (e) { msg.textContent = '❌ ' + e.message; }
+      };
+      return h('div', { class: 'ai-key' }, h('label', {}, label), help,
         h('div', { class: 'skill-add', style: 'grid-template-columns:1fr auto auto' }, inp,
           h('button', { class: 'btn pri', type: 'button', onclick: save }, 'Enregistrer'),
-          has ? h('button', { class: 'btn danger', type: 'button', onclick: () => { try { localStorage.removeItem(CLAUDE_KEY); } catch (e) {} renderView(); } }, 'Retirer') : null),
-        msg));
+          has ? h('button', { class: 'btn danger', type: 'button', onclick: () => { try { localStorage.removeItem(storage); } catch (e) {} renderView(); } }, 'Retirer') : null),
+        msg);
+    };
+    const chromeOk = 'Translator' in self;
+    const p = aiProvider();
+    box.append(
+      h('div', { class: 'panel-h' }, h('h2', {}, '🤖 Réglages IA (assistant et traduction)'),
+        h('small', {}, p === 'claude' ? 'Claude actif' : p === 'gemini' ? 'Gemini actif (gratuit)' : chromeOk ? 'Traducteur Chrome (gratuit)' : 'Traduction de base')),
+      h('div', { class: 'panel-b' },
+        h('p', { style: 'margin:0 0 14px;color:#334155;line-height:1.5' },
+          'L’assistant IA et la traduction automatique utilisent une IA. La solution gratuite : une clé Google Gemini (compte Google, sans carte bancaire). Les clés restent uniquement dans ce navigateur. ',
+          chromeOk ? 'Sans clé, la traduction utilise le traducteur intégré à Chrome (gratuit), mais l’assistant a besoin d’une clé.' : 'Sans clé, seule une traduction de base est possible et l’assistant est désactivé.'),
+        keyRow('Clé Gemini — gratuite, recommandée', GEMINI_KEY, 'AIza…', async v => (await geminiTranslate(['Apprenti technicien de maintenance'], v))[0],
+          h('div', { class: 'hint', html: 'Créez-la en 1 minute sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → « Create API key ». Version gratuite : quotas limités mais largement suffisants ; Google peut utiliser les échanges pour améliorer ses modèles (n’y mettez rien de confidentiel).' })),
+        keyRow('Clé Claude — payante, facultative (meilleure qualité)', CLAUDE_KEY, 'sk-ant-…', async v => (await claudeTranslate(['Apprenti technicien de maintenance'], v))[0],
+          h('div', { class: 'hint' }, 'Sur console.anthropic.com → API Keys (avec un peu de crédit). Si elle est présente, elle est utilisée en priorité.'))));
+    return box;
   }
 
   function sectionForm(sec) {

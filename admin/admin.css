@@ -253,3 +253,30 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .login-steps small{color:var(--muted);font-size:12.5px;line-height:1.45}
 .login-steps .inp{height:44px}
 .login-steps .btn.pri{height:44px;justify-content:center}
+
+/* ---------- Réglages IA ---------- */
+.ai-key{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.ai-key > label{font-weight:700;font-size:13px}
+
+/* ---------- Assistant IA ---------- */
+.chat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:420px}
+.chat-log{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.chat-empty{margin:auto;text-align:center;max-width:560px;color:var(--muted)}
+.chat-empty b{display:block;font-size:17px;color:var(--text);margin-bottom:6px}
+.chat-ex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip-ex{border:1px solid #cddbff;background:var(--accent-soft);color:#1d3f8f;border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;text-align:left}
+.chip-ex:hover{border-color:var(--accent)}
+.msg{display:flex;flex-direction:column;max-width:80%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.assistant{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap}
+.msg.user .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.assistant .bubble{background:#f1f4f9;border-bottom-left-radius:4px}
+.ops{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;min-width:280px}
+.ops-h{font-weight:700;font-size:13px}
+.ops ul{margin:8px 0;padding-left:18px;color:#334155;font-size:13px}
+.ops-act{display:flex;gap:8px}
+.chat-bar{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
+.chat-in{min-height:46px;max-height:160px;resize:vertical}
+@media (max-width:900px){.msg{max-width:95%}.chat{height:calc(100vh - 220px)}}
+.chat > .hint{padding:0 14px 12px;margin-top:0 !important}
