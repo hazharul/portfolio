@@ -12,8 +12,8 @@
   "items": [
     {
       "poste": {
-        "fr": "Apprenti ingénieur maintenance",
-        "en": "Apprentice maintenance engineer",
+        "fr": "Apprenti ingénieur en maintenance industriel",
+        "en": "Apprentice industrial maintenance engineer",
         "auto": true
       },
       "entreprise": {
@@ -40,8 +40,7 @@
       "missions": [
         {
           "fr": "Gestion / suivi de l'obsolescence du parc ",
-          "en": "Management / monitoring of fleet obsolescence",
-          "auto": true
+          "en": "Management/Monitoring of equipment obsolescence"
         },
         {
           "fr": "Méthodes maintenance",
@@ -50,19 +49,18 @@
         },
         {
           "fr": "Gestion des pièces critiques",
-          "en": "Management of critical parts",
-          "auto": true
+          "en": "Critical Parts Management"
         }
       ],
       "masque": false,
       "id": "e-953a81",
-      "formation_id": "f-6081eb"
+      "formation_id": "f-6081eb",
+      "images": []
     },
     {
       "poste": {
-        "fr": "Apprenti technicien de maintenance",
-        "en": "Apprentice maintenance technician",
-        "auto": true
+        "fr": "Apprenti Technicien de maintenance",
+        "en": "Apprentice Maintenance Technician"
       },
       "entreprise": {
         "fr": "L'Oréal",
@@ -73,18 +71,15 @@
       "missions": [
         {
           "fr": "Diagnostic et résolution de pannes sur lignes de production automatisées",
-          "en": "Diagnosis and resolution of faults on automated production lines",
-          "auto": true
+          "en": "Diagnosis and repair of malfunctions on automated production lines"
         },
         {
           "fr": "Actions d'amélioration continue (Lean, 5S) pour optimiser la performance et la fiabilité des installations et réduire les non-conformités (projet caméra)",
-          "en": "Continuous improvement actions (Lean, 5S) to optimize the performance and reliability of installations and reduce non-compliance (camera project)",
-          "auto": true
+          "en": "Continuous improvement initiatives (Lean, 5S) to optimize the performance and reliability of facilities and reduce nonconformities (camera project)"
         },
         {
           "fr": "Analyse des causes de défaillances, mise en œuvre de solutions et rédaction de rapports techniques",
-          "en": "Analysis of the causes of failures, implementation of solutions and writing of technical reports",
-          "auto": true
+          "en": "Analysis of the causes of failures, implementation of solutions, and preparation of technical reports"
         }
       ],
       "debut": {
@@ -103,7 +98,8 @@
       },
       "masque": false,
       "id": "e-fab12b",
-      "formation_id": ""
+      "formation_id": "f-c979c4",
+      "images": []
     },
     {
       "poste": {
@@ -145,7 +141,8 @@
       },
       "masque": false,
       "id": "e-ebeba3",
-      "formation_id": "f-e9ca28"
+      "formation_id": "f-e9ca28",
+      "images": []
     },
     {
       "poste": {
@@ -188,7 +185,8 @@
       },
       "masque": false,
       "id": "e-10f952",
-      "formation_id": ""
+      "formation_id": "",
+      "images": []
     }
   ]
 }
