@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en', openRole: 'Cliquez sur une expérience pour voir les projets menés'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until', openRole: 'Select a role to see the projects behind it'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -142,7 +142,7 @@
     const push = (m, k, v) => { if (k) (m[k] = m[k] || []).push(v); };
     for (const e of shown((D.experiences || {}).items)) push(expsByForm, e.formation_id, e);
     for (const p of shown((D.projets || {}).items)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
-    const projA = p => `<a href="#projets">${esc(tr(p.titre))}</a>`;
+    const projA = p => `<a href="#${expsById[p.experience_id] ? 'experiences' : 'projets'}">${esc(tr(p.titre))}</a>`;
     const certsValid = shown((D.certifications || {}).items).filter(c => !C.isExpired(c.expiration));
     const certsByForm = {}, certsByExp = {};
     for (const c of certsValid) { push(certsByForm, c.formation_id, c); push(certsByExp, c.experience_id, c); }
@@ -170,26 +170,43 @@
         const s = D.experiences || {};
         const items = C.sortRecent(shown(s.items), 'debut', 'fin');
         if (!items.length) return '';
-        return head(s, t('parcours')) + `<div class="timeline">${items.map(e => {
+        /* Accordéon : un clic ouvre l'expérience et montre ses projets (la plus récente est ouverte). */
+        return head(s, t('parcours')) + `<p class="acc-hint">${t('openRole')}</p><div class="acc">${items.map((e, i) => {
           const contract = e.contrat && C.contrats[e.contrat] ? C.contrats[e.contrat][lang] : '';
           const sub = [contract, tr(e.precision)].filter(Boolean).join(' · ');
-          return `<article class="tl-item"><div class="tl-dot${e.en_cours ? ' cur' : ''}"></div>
-            <div class="card tl-card">
-              <div class="tl-top">
-                <div class="logo">${esc(initials(tr(e.entreprise)))}</div>
-                <div class="tl-title"><h3>${esc(tr(e.poste))}</h3><div class="org">${esc([tr(e.entreprise), e.lieu].filter(Boolean).join(' · '))}</div></div>
-                <div class="tl-side">${datePill(C.fmtRange(e.debut, e.fin, e.en_cours, lang), e.en_cours)}${sub ? tag(sub) : ''}</div>
-              </div>
+          const projs = projsByExp[e.id] || [];
+          const certs = certsByExp[e.id] || [];
+          const fo = formsById[e.formation_id];
+          const open = i === 0;
+          const pid = 'exp-' + (e.id || i);
+          return `<article class="acc-item${open ? ' open' : ''}${e.en_cours ? ' cur' : ''}">
+            <button class="acc-head" type="button" aria-expanded="${open}" aria-controls="${pid}">
+              <span class="logo">${esc(initials(tr(e.entreprise)))}</span>
+              <span class="acc-title"><b>${esc(tr(e.poste))}</b>
+                <small>${esc([tr(e.entreprise), e.lieu].filter(Boolean).join(' · '))}${sub ? ' · ' + esc(sub) : ''}</small></span>
+              <span class="acc-meta">${datePill(C.fmtRange(e.debut, e.fin, e.en_cours, lang), e.en_cours)}
+                ${projs.length ? `<span class="acc-count">${svg(ICONS.tool)}${projs.length}</span>` : ''}</span>
+              <span class="acc-sign" aria-hidden="true"></span>
+            </button>
+            <div class="acc-body" id="${pid}"><div class="acc-inner">
               ${bullets(e.missions)}
-              ${linkLine('cap', t('during'), formsById[e.formation_id] ? [`<a href="#formations">${esc(tr(formsById[e.formation_id].diplome))}</a>`] : [])}
-              ${linkLine('tool', t('projectsLinked'), (projsByExp[e.id] || []).map(projA))}
-              ${linkLine('award', t('certsLinked'), (certsByExp[e.id] || []).map(certA))}
-            </div></article>`;
+              ${projs.length ? `<div class="acc-projs">${projs.map(p => {
+                const txt = tr(p.description) || list(p.points).map(tr).filter(Boolean).join(' · ');
+                return `<div class="mini-proj">
+                  <span class="mini-k">${svg(ICONS[p.icone] || ICONS.engrenage)}${esc(tr(p.titre))}${p.annee ? ` <em>${esc(p.annee)}</em>` : ''}</span>
+                  ${txt ? `<p>${esc(txt)}</p>` : ''}
+                  ${tr(p.resultat) ? `<p class="mini-res">${svg(ICONS.check)}${esc(tr(p.resultat))}</p>` : ''}
+                </div>`;
+              }).join('')}</div>` : ''}
+              ${linkLine('cap', t('during'), fo ? [`<a href="#formations">${esc(tr(fo.diplome))}</a>`] : [])}
+              ${linkLine('award', t('certsLinked'), certs.map(certA))}
+            </div></div>
+          </article>`;
         }).join('')}</div>`;
       } },
       projets: { nav: 'projets', html: () => {
         const s = D.projets || {};
-        const items = shown(s.items);
+        const items = shown(s.items).filter(p => !expsById[p.experience_id]);
         if (!items.length) return '';
         return head(s, t('projets')) + `<div class="proj-list">${items.map(p => `
           <article class="card project">
@@ -300,6 +317,15 @@
     const sw = document.querySelector('.lang-switch'); if (sw) { sw.dataset.lang = lang; sw.title = t('switchTo'); }
   }
   render();
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.acc-head');
+    if (!btn) return;
+    const item = btn.closest('.acc-item');
+    const open = !item.classList.contains('open');
+    item.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
 
   document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.lang === lang) return;
