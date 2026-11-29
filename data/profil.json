@@ -37,7 +37,7 @@
   "recherche": {
     "afficher": true,
     "poste": {
-      "fr": "Contrat d'apprentissage – Ingénieur Génie Industriel",
+      "fr": "Stage – Ingénieur Génie Industriel",
       "en": "Apprenticeship – Industrial Engineering"
     },
     "duree": {
@@ -53,7 +53,7 @@
       "en": "Maintenance, continuous improvement, supply chain, production"
     },
     "zone": {
-      "fr": "Île-de-France",
+      "fr": "Étranger",
       "en": "Île-de-France (Paris area)"
     }
   }
