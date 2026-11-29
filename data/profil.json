@@ -25,14 +25,13 @@
     "auto": true
   },
   "disponibilite": {
-    "fr": "Apprentissage 2026 – 2029",
-    "en": "Apprenticeship 2026 – 2029",
+    "fr": "",
+    "en": "",
     "auto": true
   },
   "permis": {
     "fr": "Permis B",
-    "en": "B license",
-    "auto": true
+    "en": "Driver's License : B "
   },
   "email": "azharul.hoque@edu.esiee.fr",
   "telephone": "+33 07 45 39 41 64",
