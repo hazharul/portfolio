@@ -10,6 +10,46 @@
   "items": [
     {
       "poste": {
+        "fr": "Apprenti ingénieur maintenance",
+        "en": ""
+      },
+      "entreprise": {
+        "fr": "L'Oréal",
+        "en": ""
+      },
+      "contrat": "apprentissage",
+      "precision": {
+        "fr": "",
+        "en": ""
+      },
+      "lieu": "Aulnay-Sous-Bois",
+      "en_cours": true,
+      "debut": {
+        "mois": 9,
+        "annee": "2026"
+      },
+      "fin": {
+        "mois": "",
+        "annee": ""
+      },
+      "missions": [
+        {
+          "fr": "Gestion / suivi de l'obsolescence du parc ",
+          "en": ""
+        },
+        {
+          "fr": "Méthodes maintenance",
+          "en": ""
+        },
+        {
+          "fr": "Gestion des pièces critiques",
+          "en": ""
+        }
+      ],
+      "masque": false
+    },
+    {
+      "poste": {
         "fr": "Apprenti technicien de maintenance",
         "en": "Maintenance Technician Apprentice"
       },
