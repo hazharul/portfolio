@@ -41,8 +41,7 @@
     {
       "diplome": {
         "fr": "BTS Maintenance des Systèmes – Option A Systèmes de Production",
-        "en": "BTS Systems Maintenance – Option A Production Systems",
-        "auto": true
+        "en": "BTS in Systems Maintenance, Production Systems option (Associate Degree level)"
       },
       "etablissement": "Lycée Robert Schuman",
       "lieu": "Dugny",
@@ -55,14 +54,14 @@
         "annee": "2026"
       },
       "badge": {
-        "fr": "Obtenu",
-        "en": "Got",
+        "fr": "",
+        "en": "",
         "auto": true
       },
       "obtenu": true,
       "details": {
-        "fr": "L'Oréal",
-        "en": "L'Oreal",
+        "fr": "",
+        "en": "",
         "auto": true
       },
       "apprentissage": true,
@@ -73,8 +72,7 @@
     {
       "diplome": {
         "fr": "Bac Pro Maintenance des Systèmes de Production Connectés",
-        "en": "Bac Pro Maintenance of Connected Production Systems",
-        "auto": true
+        "en": "Vocational Baccalaureate in Connected Production Systems Maintenance"
       },
       "etablissement": "Lycée Professionnel Voillaume",
       "lieu": "Aulnay-sous-Bois",
@@ -88,8 +86,7 @@
       },
       "badge": {
         "fr": "Mention Très Bien",
-        "en": "Very good mention",
-        "auto": true
+        "en": "With Highest Honors"
       },
       "obtenu": true,
       "details": {
