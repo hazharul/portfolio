@@ -1,28 +1,31 @@
 {
   "titre": {
     "fr": "Expériences professionnelles",
-    "en": "Professional experience",
+    "en": "Professional experiences",
     "auto": true
   },
   "sous_titre": {
     "fr": "Terrain, production et maintenance en environnement industriel.",
-    "en": "Hands-on work in production and maintenance in industrial settings.",
+    "en": "Field, production and maintenance in an industrial environment.",
     "auto": true
   },
   "items": [
     {
       "poste": {
         "fr": "Apprenti ingénieur maintenance",
-        "en": ""
+        "en": "Apprentice maintenance engineer",
+        "auto": true
       },
       "entreprise": {
         "fr": "L'Oréal",
-        "en": ""
+        "en": "L'Oreal",
+        "auto": true
       },
       "contrat": "apprentissage",
       "precision": {
         "fr": "3 ans",
-        "en": ""
+        "en": "3 years",
+        "auto": true
       },
       "lieu": "Aulnay-Sous-Bois",
       "en_cours": true,
@@ -37,15 +40,18 @@
       "missions": [
         {
           "fr": "Gestion / suivi de l'obsolescence du parc ",
-          "en": ""
+          "en": "Management / monitoring of fleet obsolescence",
+          "auto": true
         },
         {
           "fr": "Méthodes maintenance",
-          "en": ""
+          "en": "Maintenance methods",
+          "auto": true
         },
         {
           "fr": "Gestion des pièces critiques",
-          "en": ""
+          "en": "Management of critical parts",
+          "auto": true
         }
       ],
       "masque": false,
@@ -55,29 +61,29 @@
     {
       "poste": {
         "fr": "Apprenti technicien de maintenance",
-        "en": "Maintenance Technician Apprentice",
+        "en": "Apprentice maintenance technician",
         "auto": true
       },
       "entreprise": {
         "fr": "L'Oréal",
-        "en": "L'Oréal",
+        "en": "L'Oreal",
         "auto": true
       },
       "lieu": "Aulnay-sous-Bois",
       "missions": [
         {
           "fr": "Diagnostic et résolution de pannes sur lignes de production automatisées",
-          "en": "Troubleshooting and fixing breakdowns on automated production lines",
+          "en": "Diagnosis and resolution of faults on automated production lines",
           "auto": true
         },
         {
           "fr": "Actions d'amélioration continue (Lean, 5S) pour optimiser la performance et la fiabilité des installations et réduire les non-conformités (projet caméra)",
-          "en": "Continuous improvement actions (Lean, 5S) to optimise equipment performance and reliability and reduce non-conformities (camera project)",
+          "en": "Continuous improvement actions (Lean, 5S) to optimize the performance and reliability of installations and reduce non-compliance (camera project)",
           "auto": true
         },
         {
           "fr": "Analyse des causes de défaillances, mise en œuvre de solutions et rédaction de rapports techniques",
-          "en": "Root-cause analysis of failures, implementation of solutions and technical reporting",
+          "en": "Analysis of the causes of failures, implementation of solutions and writing of technical reports",
           "auto": true
         }
       ],
@@ -102,24 +108,24 @@
     {
       "poste": {
         "fr": "Stagiaire technicien de maintenance",
-        "en": "Maintenance Technician Intern",
+        "en": "Maintenance technician trainee",
         "auto": true
       },
       "entreprise": {
         "fr": "L'Oréal",
-        "en": "L'Oréal",
+        "en": "L'Oreal",
         "auto": true
       },
       "lieu": "Aulnay-sous-Bois",
       "missions": [
         {
           "fr": "Maintenance et entretien des équipements, intervention rapide en cas de panne",
-          "en": "Servicing and maintaining equipment, responding quickly to breakdowns",
+          "en": "Maintenance and servicing of equipment, rapid intervention in the event of a breakdown",
           "auto": true
         },
         {
           "fr": "Travail en équipe avec les opérateurs pour assurer la continuité de la production",
-          "en": "Working with operators to keep production running",
+          "en": "Teamwork with operators to ensure continuity of production",
           "auto": true
         }
       ],
@@ -144,24 +150,24 @@
     {
       "poste": {
         "fr": "Agent saisonnier",
-        "en": "Seasonal Assistant",
+        "en": "Seasonal agent",
         "auto": true
       },
       "entreprise": {
         "fr": "Médiathèque de Villepinte",
-        "en": "Villepinte Public Library",
+        "en": "Villepinte Media Library",
         "auto": true
       },
       "lieu": "Villepinte",
       "missions": [
         {
           "fr": "Accueil et orientation des usagers, gestion des inscriptions",
-          "en": "Welcoming and guiding visitors, handling registrations",
+          "en": "Reception and orientation of users, management of registrations",
           "auto": true
         },
         {
           "fr": "Organisation des ouvrages : tri, classement et mise en rayon",
-          "en": "Organising books: sorting, filing and shelving",
+          "en": "Organization of works: sorting, classification and shelving",
           "auto": true
         }
       ],
