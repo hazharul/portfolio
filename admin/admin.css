@@ -245,3 +245,11 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .inp.stale-tr{border-color:#f3d39a}
 .tr-btn .count{display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--warn);color:#fff;font-size:11px;line-height:20px;text-align:center}
 .tr-btn.has .count{display:inline-block}
+
+/* Connexion par clé GitHub */
+.login-steps{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:14px;text-align:left}
+.login-steps li{display:grid;gap:8px}
+.login-steps a.btn-gh{text-decoration:none}
+.login-steps small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.login-steps .inp{height:44px}
+.login-steps .btn.pri{height:44px;justify-content:center}

@@ -1,3 +1,6 @@
+# Netlify n'est plus utilisé : le site et l'administration sont servis par GitHub Pages.
+# « ignore » fait sauter toute publication Netlify, pour ne plus consommer de crédits.
 [build]
   publish = "."
   command = ""
+  ignore = "exit 0"

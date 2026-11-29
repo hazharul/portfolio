@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 18h12';
+  const BUILD = '29/11 18h28';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -371,34 +371,74 @@
   const FILES = SECTIONS.filter(s => s.fields).map(s => s.id);
 
   /* ---------- Traduction automatique FR -> EN ----------
-     1) Claude, via la fonction Netlify /api/translate (qualité professionnelle) ;
-     2) à défaut (clé non configurée), une traduction automatique de base. */
-  const TR = { mode: null, busy: 0, warned: false };
+     1) Claude (qualité professionnelle) si une clé Claude est enregistrée sur cet appareil ;
+     2) sinon, une traduction automatique de base. Aucun serveur n'est nécessaire. */
+  const CLAUDE_KEY = 'portfolio-claude-key';
+  const getClaudeKey = () => { try { return localStorage.getItem(CLAUDE_KEY) || ''; } catch (e) { return ''; } };
+  const TR = { busy: 0, warned: false };
+  const TR_SYSTEM = `You are a professional translator who specialises in CVs, LinkedIn profiles and portfolios for engineering students.
+You translate French text from the personal portfolio website of a French industrial-engineering apprentice into natural, fluent English that a native-speaking recruiter would find polished and idiomatic.
+Rules:
+- Write the way a native English speaker writes a CV: concise, active, professional. Never translate word for word; never sound machine-translated.
+- Keep the same meaning, tone and level of detail. Do not add or remove information.
+- CV bullet points stay bullet-style phrases, without a full stop unless the source has one.
+- Keep proper nouns, company and school names, brand and product names and acronyms (L'Oréal, ESIEE Paris, Université Gustave Eiffel, 5S, Lean, SST, PIX...). Translate GMAO as CMMS.
+- French qualifications: keep the French name and add a short English gloss only where a recruiter would not understand it, e.g. "BTS (2-year technical degree)".
+- Dates: English month abbreviations (Jan, Feb, Mar...).
+- Keep **double-asterisk** markers around the same words and keep line breaks.
+- If a text is already English, a number, or untranslatable, return it unchanged.
+- Return exactly one translation per input text, in the same order.`;
+  async function claudeTranslate(texts, key) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-5-5',
+        max_tokens: 16000,
+        fallbacks: 'default',
+        system: TR_SYSTEM,
+        output_config: {
+          effort: 'low',
+          format: { type: 'json_schema', schema: { type: 'object', properties: { translations: { type: 'array', items: { type: 'string' } } }, required: ['translations'], additionalProperties: false } }
+        },
+        messages: [{ role: 'user', content: `Translate each French text in this JSON array into English. Answer with {"translations": [...]} containing exactly ${texts.length} strings in the same order.\n\n${JSON.stringify(texts)}` }]
+      })
+    });
+    if (!res.ok) {
+      let m = ''; try { m = (await res.json()).error.message; } catch (e) {}
+      throw Object.assign(new Error('Claude ' + res.status + (m ? ' – ' + m : '')), { status: res.status });
+    }
+    const r = await res.json();
+    if (r.stop_reason === 'refusal') throw new Error('Claude a refusé cette traduction');
+    const out = JSON.parse(r.content.filter(b => b.type === 'text').map(b => b.text).join('')).translations;
+    if (!Array.isArray(out) || out.length !== texts.length) throw new Error('réponse Claude incomplète');
+    return out;
+  }
   async function basicTranslate(text) {
     const prot = text.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
     const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=en&dt=t&q=' + encodeURIComponent(prot));
-    if (!res.ok) throw new Error('basic ' + res.status);
+    if (!res.ok) throw new Error('traduction de base ' + res.status);
     const j = await res.json();
     return (j[0] || []).map(x => x[0]).join('').replace(/<\s*b\s*>\s*/gi, '**').replace(/\s*<\s*\/\s*b\s*>/gi, '**');
   }
   async function translateTexts(texts) {
-    if (TR.mode !== 'basic') {
+    const key = getClaudeKey();
+    if (key) {
       try {
         const out = [];
-        for (let i = 0; i < texts.length; i += 60) {
-          const res = await fetch('/api/translate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-github-token': S.token }, body: JSON.stringify({ texts: texts.slice(i, i + 60) }) });
-          if (!res.ok) throw Object.assign(new Error('claude ' + res.status), { status: res.status });
-          out.push(...(await res.json()).translations);
-        }
-        TR.mode = 'claude';
+        for (let i = 0; i < texts.length; i += 60) out.push(...await claudeTranslate(texts.slice(i, i + 60), key));
         return out;
       } catch (e) {
-        if (e.status === 501 || e.status === 404 || e.status === undefined) TR.mode = 'basic';
-        else if (TR.mode === 'claude') throw e;
-        else TR.mode = 'basic';
+        if (e.status === 401) toast('Votre clé Claude est refusée : vérifiez-la dans « Réglages de traduction » (tableau de bord). Traduction de base utilisée.', 8000);
+        else toast('Claude indisponible (' + e.message + ') : traduction de base utilisée.', 7000);
       }
-    }
-    if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée : configurez la clé Claude pour une traduction de qualité professionnelle.', 6000); }
+    } else if (!TR.warned) { TR.warned = true; toast('Traduction de base utilisée. Pour un anglais de qualité professionnelle, ajoutez une clé Claude dans « Réglages de traduction » (tableau de bord).', 7000); }
     const out = new Array(texts.length);
     let next = 0;
     await Promise.all(Array.from({ length: Math.min(4, texts.length) }, async () => {
@@ -554,32 +594,40 @@
     showLogin();
   }
 
+  const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=public_repo&description=' + encodeURIComponent('Administration portfolio');
   function showLogin(msg = '') {
     const err = h('div', { class: 'login-err' }, msg);
-    const ui = { err };
-    ui.main = h('button', { class: 'btn-gh', type: 'button', html: GH + '<span>Se connecter avec GitHub</span>', onclick: () => startLogin(ui) });
-    ui.step2 = h('div', { class: 'step2', hidden: true },
-      h('div', { class: 'step2-ic' }, '2'),
-      h('b', {}, 'Dernière étape'),
-      h('p', {}, 'Une fois connecté à GitHub dans la petite fenêtre (même si elle reste sur « Authorized » ou ne se ferme pas), fermez-la puis cliquez ici :'),
-      h('button', { class: 'btn-gh', type: 'button', html: GH + '<span>Terminer la connexion</span>', onclick: () => startLogin(ui) }),
-      h('button', { class: 'linkish', type: 'button', onclick: () => { ui.step2.hidden = true; ui.main.hidden = false; } }, 'Recommencer depuis le début'));
+    const inp = h('input', { class: 'inp', type: 'password', placeholder: 'Collez votre clé ici (ghp_…)', autocomplete: 'off', spellcheck: 'false' });
+    const go = async () => {
+      const v = inp.value.trim();
+      if (!v) { err.textContent = 'Collez d’abord votre clé GitHub.'; return; }
+      err.textContent = 'Vérification…';
+      S.token = v;
+      try {
+        await gh('/user');
+        try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+        boot();
+      } catch (e) {
+        S.token = null;
+        err.textContent = e.status === 401 ? 'Clé refusée par GitHub : vérifiez que vous l’avez copiée en entier.' : 'Erreur : ' + e.message;
+      }
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     app.replaceChildren(h('div', { class: 'login' },
       h('div', { class: 'login-card' },
         h('img', { class: 'logo', src: BASE + 'assets/uploads/photo.jpg', alt: '', onerror: e => e.target.remove() }),
         h('h1', {}, 'Administration du portfolio'),
-        h('p', {}, 'Connectez-vous avec votre compte GitHub pour modifier votre portfolio.'),
-        ui.main, ui.step2, err,
-        h('div', { class: 'login-foot' }, h('a', { href: '../' }, '← Retour au site')))));
+        h('p', {}, 'Une seule fois par appareil : créez votre clé GitHub, collez-la, et ce navigateur s’en souviendra. Rien à retenir.'),
+        h('ol', { class: 'login-steps' },
+          h('li', {}, h('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener', class: 'btn-gh', html: GH + '<span>1. Créer ma clé sur GitHub</span>' }),
+            h('small', {}, 'Tout est déjà rempli : descendez et cliquez sur « Generate token » (vous pouvez choisir « No expiration »), puis copiez la clé.')),
+          h('li', {}, inp, h('button', { class: 'btn pri', type: 'button', onclick: go }, '2. Se connecter'))),
+        err,
+        h('div', { class: 'login-foot' }, 'La clé reste uniquement dans ce navigateur. ', h('a', { href: '../' }, '← Retour au site')))));
+    setTimeout(() => inp.focus(), 50);
   }
 
   /* ---------- Démarrage ---------- */
-  /* La connexion GitHub ne fonctionne que depuis l'adresse Netlify : on y redirige l'administration. */
-  const ADMIN_HOME = 'https://' + CFG.netlifySite + '/admin/';
-  if (location.hostname !== CFG.netlifySite && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-    location.replace(ADMIN_HOME + location.hash);
-    return;
-  }
   async function boot() {
     if (!S.token) { showLogin(); return; }
     app.replaceChildren(h('div', { class: 'boot' }, 'Chargement de vos données…'));
@@ -699,7 +747,32 @@
         h('span', {}, h('b', {}, s.label), h('small', {}, s.desc))));
     }
     wrap.append(cards);
+    wrap.append(translationSettings());
     return wrap;
+  }
+
+  function translationSettings() {
+    const has = !!getClaudeKey();
+    const inp = h('input', { class: 'inp', type: 'password', placeholder: has ? 'Clé enregistrée sur cet appareil ✓' : 'sk-ant-…', autocomplete: 'off', spellcheck: 'false' });
+    const msg = h('div', { class: 'hint' });
+    const save = async () => {
+      const v = inp.value.trim(); if (!v) { msg.textContent = 'Collez d’abord votre clé Claude.'; return; }
+      msg.textContent = 'Test de la clé…';
+      try {
+        const out = await claudeTranslate(['Apprenti technicien de maintenance'], v);
+        try { localStorage.setItem(CLAUDE_KEY, v); } catch (e) {}
+        msg.textContent = '✅ Clé enregistrée sur cet appareil. Test : « ' + out[0] + ' »';
+        inp.value = ''; inp.placeholder = 'Clé enregistrée sur cet appareil ✓';
+      } catch (e) { msg.textContent = '❌ ' + e.message; }
+    };
+    return h('section', { class: 'panel', style: 'margin-top:22px' },
+      h('div', { class: 'panel-h' }, h('h2', {}, '🌐 Réglages de traduction'), h('small', {}, has ? 'Claude (qualité professionnelle)' : 'Traduction de base')),
+      h('div', { class: 'panel-b' },
+        h('p', { style: 'margin:0 0 12px;color:#334155;line-height:1.5' }, 'Le français est traduit en anglais automatiquement. Sans clé, c’est une traduction de base. Avec une clé Claude, l’anglais est rédigé comme par un traducteur professionnel de CV. Créez la clé sur console.anthropic.com (API Keys, avec un peu de crédit) : elle reste uniquement dans ce navigateur.'),
+        h('div', { class: 'skill-add', style: 'grid-template-columns:1fr auto auto' }, inp,
+          h('button', { class: 'btn pri', type: 'button', onclick: save }, 'Enregistrer'),
+          has ? h('button', { class: 'btn danger', type: 'button', onclick: () => { try { localStorage.removeItem(CLAUDE_KEY); } catch (e) {} renderView(); } }, 'Retirer') : null),
+        msg));
   }
 
   function sectionForm(sec) {
