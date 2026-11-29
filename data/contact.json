@@ -1,12 +1,10 @@
 {
   "titre": {
     "fr": "Travaillons ensemble",
-    "en": "Let's work together",
-    "auto": true
+    "en": "Let's work together"
   },
   "texte": {
     "fr": "Je suis ouvert aux échanges autour de mon apprentissage en Génie Industriel, de la maintenance et de l'amélioration continue. N'hésitez pas à me contacter.",
-    "en": "I am open to discussions around my training in Industrial Engineering, maintenance and continuous improvement. Do not hesitate to contact me.",
-    "auto": true
+    "en": "I'm open to discussing my studies in Industrial Engineering, maintenance, and continuous improvement. Please feel free to contact me."
   }
 }
