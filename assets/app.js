@@ -141,9 +141,10 @@
     const expsByForm = {}, projsByForm = {}, projsByExp = {};
     const push = (m, k, v) => { if (k) (m[k] = m[k] || []).push(v); };
     for (const e of shown((D.experiences || {}).items)) push(expsByForm, e.formation_id, e);
-    for (const p of shown((D.projets || {}).items)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
+    const byYearDesc = (a, b) => (parseInt(b.annee, 10) || 0) - (parseInt(a.annee, 10) || 0);
+    for (const p of shown((D.projets || {}).items).sort(byYearDesc)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
     const projA = p => `<a href="#${expsById[p.experience_id] ? 'experiences' : 'projets'}">${esc(tr(p.titre))}</a>`;
-    const certsValid = shown((D.certifications || {}).items).filter(c => !C.isExpired(c.expiration));
+    const certsValid = C.sortRecent(shown((D.certifications || {}).items).filter(c => !C.isExpired(c.expiration)), 'date', 'date');
     const certsByForm = {}, certsByExp = {};
     for (const c of certsValid) { push(certsByForm, c.formation_id, c); push(certsByExp, c.experience_id, c); }
     const certA = c => `<a href="#certifications">${esc(tr(c.titre))}</a>`;
@@ -193,9 +194,10 @@
               ${projs.length ? `<div class="acc-projs">${projs.map(p => {
                 const txt = tr(p.description) || list(p.points).map(tr).filter(Boolean).join(' · ');
                 return `<div class="mini-proj">
-                  <span class="mini-k">${svg(ICONS[p.icone] || ICONS.engrenage)}${esc(tr(p.titre))}${p.annee ? ` <em>${esc(p.annee)}</em>` : ''}</span>
-                  ${txt ? `<p>${esc(txt)}</p>` : ''}
-                  ${tr(p.resultat) ? `<p class="mini-res">${svg(ICONS.check)}${esc(tr(p.resultat))}</p>` : ''}
+                  <div class="mini-left"><span class="mini-ic">${svg(ICONS[p.icone] || ICONS.engrenage)}</span>
+                    <span class="mini-k">${esc(tr(p.titre))}</span>${p.annee ? `<em class="mini-y">${esc(p.annee)}</em>` : ''}</div>
+                  <div class="mini-right">${txt ? `<p>${esc(txt)}</p>` : ''}
+                    ${tr(p.resultat) ? `<p class="mini-res">${svg(ICONS.check)}${esc(tr(p.resultat))}</p>` : ''}</div>
                 </div>`;
               }).join('')}</div>` : ''}
               ${linkLine('cap', t('during'), fo ? [`<a href="#formations">${esc(tr(fo.diplome))}</a>`] : [])}
@@ -206,7 +208,7 @@
       } },
       projets: { nav: 'projets', html: () => {
         const s = D.projets || {};
-        const items = shown(s.items).filter(p => !expsById[p.experience_id]);
+        const items = shown(s.items).filter(p => !expsById[p.experience_id]).sort(byYearDesc);
         if (!items.length) return '';
         return head(s, t('projets')) + `<div class="proj-list">${items.map(p => `
           <article class="card project">

@@ -351,3 +351,15 @@ footer{padding:28px 0}
   .acc-sign{grid-column:3;grid-row:1}
   .acc-inner{padding:0 14px}
 }
+
+/* Projets d'une expérience : une ligne par projet, du plus récent au plus ancien */
+.acc-projs{display:flex;flex-direction:column;gap:0;margin-top:12px;padding-top:4px}
+.mini-proj{display:grid;grid-template-columns:minmax(200px,280px) 1fr;gap:6px 20px;padding:10px 0;border-top:1px dashed var(--line)}
+.mini-proj:first-child{border-top:0}
+.mini-left{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:start}
+.mini-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);grid-row:span 2}
+.mini-ic svg{width:15px;height:15px}
+.mini-k{font-size:.74rem;line-height:1.35;margin-top:2px}
+.mini-y{font-style:normal;font-size:.75rem;font-weight:700;color:var(--muted)}
+.mini-right p:first-child{margin-top:0}
+@media (max-width:700px){.mini-proj{grid-template-columns:1fr}}
