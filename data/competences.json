@@ -1,118 +1,144 @@
 {
   "titre": {
     "fr": "Compétences",
-    "en": "Skills"
+    "en": "Skills",
+    "auto": true
   },
   "sous_titre": {
     "fr": "Technique, outils et savoir-être.",
-    "en": "Technical skills, tools and soft skills."
+    "en": "Technical skills, tools and soft skills.",
+    "auto": true
   },
   "groupes": [
     {
       "titre": {
         "fr": "Techniques",
-        "en": "Technical"
+        "en": "Technical",
+        "auto": true
       },
       "items": [
         {
           "fr": "Maintenance préventive",
-          "en": "Preventive maintenance"
+          "en": "Preventive maintenance",
+          "auto": true
         },
         {
           "fr": "Maintenance corrective",
-          "en": "Corrective maintenance"
+          "en": "Corrective maintenance",
+          "auto": true
         },
         {
           "fr": "Maintenance améliorative",
-          "en": "Improvement maintenance"
+          "en": "Improvement maintenance",
+          "auto": true
         },
         {
           "fr": "Diagnostic de pannes",
-          "en": "Fault diagnosis"
+          "en": "Fault diagnosis",
+          "auto": true
         },
         {
           "fr": "Systèmes automatisés",
-          "en": "Automated systems"
+          "en": "Automated systems",
+          "auto": true
         },
         {
           "fr": "Analyse des causes",
-          "en": "Root-cause analysis"
+          "en": "Root-cause analysis",
+          "auto": true
         },
         {
           "fr": "Gestion des non-conformités",
-          "en": "Non-conformity management"
+          "en": "Non-conformity management",
+          "auto": true
         },
         {
           "fr": "Lean",
-          "en": "Lean"
+          "en": "Lean",
+          "auto": true
         },
         {
           "fr": "Résolution de problèmes",
-          "en": "Problem solving"
+          "en": "Problem solving",
+          "auto": true
         }
       ]
     },
     {
       "titre": {
         "fr": "Outils & logiciels",
-        "en": "Tools & software"
+        "en": "Tools & software",
+        "auto": true
       },
       "items": [
         {
           "fr": "GMAO",
-          "en": "CMMS"
+          "en": "CMMS",
+          "auto": true
         },
         {
           "fr": "5S",
-          "en": "5S"
+          "en": "5S",
+          "auto": true
         },
         {
           "fr": "Microsoft Office 365",
-          "en": "Microsoft Office 365"
+          "en": "Microsoft Office 365",
+          "auto": true
         },
         {
           "fr": "Fusion 360",
-          "en": "Fusion 360"
+          "en": "Fusion 360",
+          "auto": true
         },
         {
           "fr": "Ultimaker Cura",
-          "en": "Ultimaker Cura"
+          "en": "Ultimaker Cura",
+          "auto": true
         },
         {
           "fr": "Modélisation & impression 3D",
-          "en": "3D modelling & printing"
+          "en": "3D modelling & printing",
+          "auto": true
         }
       ]
     },
     {
       "titre": {
         "fr": "Savoir-être",
-        "en": "Soft skills"
+        "en": "Soft skills",
+        "auto": true
       },
       "items": [
         {
           "fr": "Travail en équipe",
-          "en": "Teamwork"
+          "en": "Teamwork",
+          "auto": true
         },
         {
           "fr": "Communication avec les opérateurs",
-          "en": "Communication with operators"
+          "en": "Communication with operators",
+          "auto": true
         },
         {
           "fr": "Réactivité terrain",
-          "en": "Responsiveness on the shop floor"
+          "en": "Responsiveness on the shop floor",
+          "auto": true
         },
         {
           "fr": "Gestion des priorités",
-          "en": "Prioritisation"
+          "en": "Prioritisation",
+          "auto": true
         },
         {
           "fr": "Rigueur & fiabilité",
-          "en": "Rigour & reliability"
+          "en": "Rigour & reliability",
+          "auto": true
         },
         {
           "fr": "Amélioration continue",
-          "en": "Continuous improvement"
+          "en": "Continuous improvement",
+          "auto": true
         }
       ]
     }

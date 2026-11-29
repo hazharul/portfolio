@@ -1,11 +1,13 @@
 {
   "titre": {
     "fr": "Expériences professionnelles",
-    "en": "Professional experience"
+    "en": "Professional experience",
+    "auto": true
   },
   "sous_titre": {
     "fr": "Terrain, production et maintenance en environnement industriel.",
-    "en": "Hands-on work in production and maintenance in industrial settings."
+    "en": "Hands-on work in production and maintenance in industrial settings.",
+    "auto": true
   },
   "items": [
     {
@@ -53,25 +55,30 @@
     {
       "poste": {
         "fr": "Apprenti technicien de maintenance",
-        "en": "Maintenance Technician Apprentice"
+        "en": "Maintenance Technician Apprentice",
+        "auto": true
       },
       "entreprise": {
         "fr": "L'Oréal",
-        "en": "L'Oréal"
+        "en": "L'Oréal",
+        "auto": true
       },
       "lieu": "Aulnay-sous-Bois",
       "missions": [
         {
           "fr": "Diagnostic et résolution de pannes sur lignes de production automatisées",
-          "en": "Troubleshooting and fixing breakdowns on automated production lines"
+          "en": "Troubleshooting and fixing breakdowns on automated production lines",
+          "auto": true
         },
         {
           "fr": "Actions d'amélioration continue (Lean, 5S) pour optimiser la performance et la fiabilité des installations et réduire les non-conformités (projet caméra)",
-          "en": "Continuous improvement actions (Lean, 5S) to optimise equipment performance and reliability and reduce non-conformities (camera project)"
+          "en": "Continuous improvement actions (Lean, 5S) to optimise equipment performance and reliability and reduce non-conformities (camera project)",
+          "auto": true
         },
         {
           "fr": "Analyse des causes de défaillances, mise en œuvre de solutions et rédaction de rapports techniques",
-          "en": "Root-cause analysis of failures, implementation of solutions and technical reporting"
+          "en": "Root-cause analysis of failures, implementation of solutions and technical reporting",
+          "auto": true
         }
       ],
       "debut": {
@@ -95,21 +102,25 @@
     {
       "poste": {
         "fr": "Stagiaire technicien de maintenance",
-        "en": "Maintenance Technician Intern"
+        "en": "Maintenance Technician Intern",
+        "auto": true
       },
       "entreprise": {
         "fr": "L'Oréal",
-        "en": "L'Oréal"
+        "en": "L'Oréal",
+        "auto": true
       },
       "lieu": "Aulnay-sous-Bois",
       "missions": [
         {
           "fr": "Maintenance et entretien des équipements, intervention rapide en cas de panne",
-          "en": "Servicing and maintaining equipment, responding quickly to breakdowns"
+          "en": "Servicing and maintaining equipment, responding quickly to breakdowns",
+          "auto": true
         },
         {
           "fr": "Travail en équipe avec les opérateurs pour assurer la continuité de la production",
-          "en": "Working with operators to keep production running"
+          "en": "Working with operators to keep production running",
+          "auto": true
         }
       ],
       "debut": {
@@ -133,21 +144,25 @@
     {
       "poste": {
         "fr": "Agent saisonnier",
-        "en": "Seasonal Assistant"
+        "en": "Seasonal Assistant",
+        "auto": true
       },
       "entreprise": {
         "fr": "Médiathèque de Villepinte",
-        "en": "Villepinte Public Library"
+        "en": "Villepinte Public Library",
+        "auto": true
       },
       "lieu": "Villepinte",
       "missions": [
         {
           "fr": "Accueil et orientation des usagers, gestion des inscriptions",
-          "en": "Welcoming and guiding visitors, handling registrations"
+          "en": "Welcoming and guiding visitors, handling registrations",
+          "auto": true
         },
         {
           "fr": "Organisation des ouvrages : tri, classement et mise en rayon",
-          "en": "Organising books: sorting, filing and shelving"
+          "en": "Organising books: sorting, filing and shelving",
+          "auto": true
         }
       ],
       "debut": {
@@ -162,7 +177,8 @@
       "contrat": "saisonnier",
       "precision": {
         "fr": "2 mois",
-        "en": "2 months"
+        "en": "2 months",
+        "auto": true
       },
       "masque": false,
       "id": "e-10f952",

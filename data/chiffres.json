@@ -3,41 +3,49 @@
     {
       "valeur": {
         "fr": "2 ans",
-        "en": "2 years"
+        "en": "2 years",
+        "auto": true
       },
       "libelle": {
         "fr": "d'apprentissage chez L'Oréal",
-        "en": "of apprenticeship at L'Oréal"
+        "en": "of apprenticeship at L'Oréal",
+        "auto": true
       }
     },
     {
       "valeur": {
         "fr": "2",
-        "en": "2"
+        "en": "2",
+        "auto": true
       },
       "libelle": {
         "fr": "projets d'amélioration industrielle",
-        "en": "industrial improvement projects"
+        "en": "industrial improvement projects",
+        "auto": true
       }
     },
     {
       "valeur": {
         "fr": "Mention Très Bien",
-        "en": "Highest honours"
+        "en": "Highest honours",
+        "auto": true
       },
       "libelle": {
         "fr": "au Bac Pro MSPC",
-        "en": "Vocational Baccalaureate"
+        "en": "Vocational Baccalaureate",
+        "auto": true
       }
     },
     {
       "valeur": {
         "fr": "B2V",
-        "en": "B2V"
+        "en": "B2V",
+        "auto": true
       },
       "libelle": {
         "fr": "habilitation électrique",
-        "en": "electrical clearance"
+        "en": "electrical clearance",
+        "auto": true
       }
     }
   ]

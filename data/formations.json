@@ -1,17 +1,20 @@
 {
   "titre": {
     "fr": "Formation",
-    "en": "Education"
+    "en": "Education",
+    "auto": true
   },
   "sous_titre": {
     "fr": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
-    "en": "A work-study path, from vocational baccalaureate to engineering degree."
+    "en": "A work-study path, from vocational baccalaureate to engineering degree.",
+    "auto": true
   },
   "items": [
     {
       "diplome": {
         "fr": "Diplôme d'ingénieur – Génie Industriel & Supply Chain et Numérique",
-        "en": "Engineering degree – Industrial Engineering"
+        "en": "Engineering degree – Industrial Engineering",
+        "auto": true
       },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
       "lieu": "Champs-sur-Marne",
@@ -30,7 +33,8 @@
       "obtenu": false,
       "details": {
         "fr": "",
-        "en": "Supply Chain & Digital specialisation"
+        "en": "Supply Chain & Digital specialisation",
+        "auto": true
       },
       "apprentissage": true,
       "en_cours": true,
@@ -40,7 +44,8 @@
     {
       "diplome": {
         "fr": "BTS Maintenance des Systèmes – Option A Systèmes de Production",
-        "en": "BTS in Systems Maintenance – Option A (2-year technical degree)"
+        "en": "BTS in Systems Maintenance – Option A (2-year technical degree)",
+        "auto": true
       },
       "etablissement": "Lycée Robert Schuman",
       "lieu": "Dugny",
@@ -54,12 +59,14 @@
       },
       "badge": {
         "fr": "Obtenu",
-        "en": "Obtained"
+        "en": "Obtained",
+        "auto": true
       },
       "obtenu": true,
       "details": {
         "fr": "L'Oréal",
-        "en": "Production systems, apprenticeship at L'Oréal"
+        "en": "Production systems, apprenticeship at L'Oréal",
+        "auto": true
       },
       "apprentissage": true,
       "en_cours": false,
@@ -69,7 +76,8 @@
     {
       "diplome": {
         "fr": "Bac Pro Maintenance des Systèmes de Production Connectés",
-        "en": "Vocational Baccalaureate MSPC"
+        "en": "Vocational Baccalaureate MSPC",
+        "auto": true
       },
       "etablissement": "Lycée Professionnel Voillaume",
       "lieu": "Aulnay-sous-Bois",
@@ -83,12 +91,14 @@
       },
       "badge": {
         "fr": "Mention Très Bien",
-        "en": "Highest honours"
+        "en": "Highest honours",
+        "auto": true
       },
       "obtenu": true,
       "details": {
         "fr": "",
-        "en": "Maintenance of Connected Production Systems"
+        "en": "Maintenance of Connected Production Systems",
+        "auto": true
       },
       "apprentissage": false,
       "en_cours": false,

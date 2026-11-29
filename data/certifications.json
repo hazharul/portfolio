@@ -1,21 +1,25 @@
 {
   "titre": {
     "fr": "Certifications & formations complémentaires",
-    "en": "Certifications & additional training"
+    "en": "Certifications & additional training",
+    "auto": true
   },
   "sous_titre": {
     "fr": "Habilitations et formations suivies en parallèle du parcours.",
-    "en": "Certifications and training completed alongside my studies."
+    "en": "Certifications and training completed alongside my studies.",
+    "auto": true
   },
   "items": [
     {
       "titre": {
         "fr": "Formation 3D",
-        "en": "3D training"
+        "en": "3D training",
+        "auto": true
       },
       "organisme": {
         "fr": "HAVA 3D Academy (L'Oréal)",
-        "en": "HAVA 3D Academy (L'Oréal)"
+        "en": "HAVA 3D Academy (L'Oréal)",
+        "auto": true
       },
       "date": {
         "mois": "",
@@ -30,11 +34,13 @@
     {
       "titre": {
         "fr": "Habilitation électrique BR – B1V – B2 – B2V",
-        "en": "Electrical clearance BR – B1V – B2 – B2V"
+        "en": "Electrical clearance BR – B1V – B2 – B2V",
+        "auto": true
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Lycée Robert Schuman"
+        "en": "Lycée Robert Schuman",
+        "auto": true
       },
       "date": {
         "mois": "",
@@ -49,11 +55,13 @@
     {
       "titre": {
         "fr": "Sauveteur Secouriste du Travail (SST)",
-        "en": "Workplace First Aid (SST)"
+        "en": "Workplace First Aid (SST)",
+        "auto": true
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Lycée Robert Schuman"
+        "en": "Lycée Robert Schuman",
+        "auto": true
       },
       "date": {
         "mois": "",
@@ -68,11 +76,13 @@
     {
       "titre": {
         "fr": "Certification PIX",
-        "en": "PIX certification"
+        "en": "PIX certification",
+        "auto": true
       },
       "organisme": {
         "fr": "Compétences numériques",
-        "en": "Digital skills"
+        "en": "Digital skills",
+        "auto": true
       },
       "date": {
         "mois": "",
@@ -89,40 +99,48 @@
     {
       "langue": {
         "fr": "Français",
-        "en": "French"
+        "en": "French",
+        "auto": true
       },
       "niveau": {
         "fr": "Langue maternelle",
-        "en": "Native"
+        "en": "Native",
+        "auto": true
       }
     },
     {
       "langue": {
         "fr": "Anglais",
-        "en": "English"
+        "en": "English",
+        "auto": true
       },
       "niveau": {
         "fr": "A2",
-        "en": "A2"
+        "en": "A2",
+        "auto": true
       }
     }
   ],
   "interets": [
     {
       "fr": "Modélisation 3D",
-      "en": "3D modelling"
+      "en": "3D modelling",
+      "auto": true
     },
     {
       "fr": "Cinéma (côté technique et visuel)",
-      "en": "Cinema (technical and visual side)"
+      "en": "Cinema (technical and visual side)",
+      "auto": true
     },
     {
       "fr": "Voyages",
-      "en": "Travel"
+      "en": "Travel",
+      "auto": true
     },
     {
       "fr": "Veille sur les technologies industrielles",
-      "en": "Keeping up with industrial technologies"
+      "en": "Keeping up with industrial technologies",
+      "auto": true
     }
   ]
 }

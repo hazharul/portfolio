@@ -3,15 +3,18 @@
   "nom": "HOQUE",
   "badge": {
     "fr": "Apprenti ingénieur · ESIEE Paris · L'OREAL",
-    "en": "Engineering apprentice · ESIEE Paris – UGE"
+    "en": "Engineering apprentice · ESIEE Paris – UGE",
+    "auto": true
   },
   "titre": {
     "fr": "Apprenti ingénieur ",
-    "en": "Industrial Engineering apprentice"
+    "en": "Industrial Engineering apprentice",
+    "auto": true
   },
   "accroche": {
     "fr": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
-    "en": "Industrial Engineering apprentice specialising in **Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong interest in continuous improvement, equipment reliability and workstation ergonomics."
+    "en": "Industrial Engineering apprentice specialising in **Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong interest in continuous improvement, equipment reliability and workstation ergonomics.",
+    "auto": true
   },
   "photo": "assets/uploads/photo.jpg",
   "cv_pdf": {
@@ -20,15 +23,18 @@
   },
   "ville": {
     "fr": "Villepinte (93) · Île-de-France",
-    "en": "Villepinte (93) · Île-de-France, France"
+    "en": "Villepinte (93) · Île-de-France, France",
+    "auto": true
   },
   "disponibilite": {
     "fr": "Apprentissage 2026 – 2029",
-    "en": "Apprenticeship 2026 – 2029"
+    "en": "Apprenticeship 2026 – 2029",
+    "auto": true
   },
   "permis": {
     "fr": "Permis B",
-    "en": "Driving licence (B)"
+    "en": "Driving licence (B)",
+    "auto": true
   },
   "email": "azharul.hoque@edu.esiee.fr",
   "telephone": "+33 07 45 39 41 64",
@@ -38,11 +44,13 @@
     "afficher": true,
     "poste": {
       "fr": "Stage – Ingénieur Génie Industriel",
-      "en": "Apprenticeship – Industrial Engineering"
+      "en": "Apprenticeship – Industrial Engineering",
+      "auto": true
     },
     "duree": {
       "fr": "6 mois · 2026 – 2029",
-      "en": "36 months · 2026 – 2029"
+      "en": "36 months · 2026 – 2029",
+      "auto": true
     },
     "rythme": {
       "fr": "",
@@ -50,11 +58,13 @@
     },
     "domaines": {
       "fr": "Maintenance, amélioration continue, supply chain, production",
-      "en": "Maintenance, continuous improvement, supply chain, production"
+      "en": "Maintenance, continuous improvement, supply chain, production",
+      "auto": true
     },
     "zone": {
       "fr": "Étranger",
-      "en": "Île-de-France (Paris area)"
+      "en": "Île-de-France (Paris area)",
+      "auto": true
     }
   }
 }
