@@ -106,3 +106,13 @@ window.CATALOG.formatPhone = function (s) {
   const m = d.match(/^\+33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/);
   return m ? `+33 ${m[1]} ${m[2]} ${m[3]} ${m[4]} ${m[5]}` : String(s).trim();
 };
+
+/* Une date d'expiration est dépassée après le dernier jour du mois indiqué (ou le 31 décembre si seul l'année est donnée). */
+window.CATALOG.isExpired = function (d, now) {
+  if (!d || typeof d !== 'object') return false;
+  const a = parseInt(d.annee, 10);
+  if (!a) return false;
+  const m = parseInt(d.mois, 10);
+  const end = m >= 1 && m <= 12 ? new Date(a, m, 0, 23, 59, 59) : new Date(a, 11, 31, 23, 59, 59);
+  return (now || new Date()) > end;
+};

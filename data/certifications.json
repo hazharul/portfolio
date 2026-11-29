@@ -29,7 +29,14 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "c-d0e558",
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "",
+      "formation_id": ""
     },
     {
       "titre": {
@@ -50,7 +57,14 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "c-6ce72e",
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "",
+      "formation_id": ""
     },
     {
       "titre": {
@@ -71,7 +85,14 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "c-245ec3",
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "",
+      "formation_id": ""
     },
     {
       "titre": {
@@ -92,7 +113,14 @@
         "fr": "",
         "en": ""
       },
-      "masque": false
+      "masque": false,
+      "id": "c-497ed3",
+      "expiration": {
+        "mois": "",
+        "annee": ""
+      },
+      "experience_id": "",
+      "formation_id": ""
     }
   ],
   "langues": [

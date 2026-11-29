@@ -216,3 +216,31 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:40px 0}
 .ptag{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--surface-2);color:var(--muted)}
 a.ptag:hover{color:var(--accent)}
 .ptag svg{width:14px;height:14px}
+
+/* Projets : blocs pleine largeur, en lignes */
+.proj-list{display:grid;gap:14px}
+.proj-list .project{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:6px 26px;align-items:start}
+.proj-list .project > .proj-img,.proj-list .project > .proj-h,.proj-list .project > .ptags{grid-column:1}
+.proj-list .project > .ctx,.proj-list .project > .bul,.proj-list .project > .result{grid-column:2}
+.proj-list .project > .ctx{margin-top:0;grid-row:1}
+.proj-list .project > .bul{margin-top:0}
+.proj-list .project > .ctx + .bul{margin-top:8px}
+.proj-list .project > .result{margin-top:10px}
+.proj-list .project > .ptags{margin-top:12px}
+.proj-list .proj-img{grid-row:1 / span 2}
+@media (max-width:760px){.proj-list .project{grid-template-columns:1fr}.proj-list .project > *{grid-column:1 !important;grid-row:auto !important}}
+
+/* Certifications : liste compacte */
+.certs-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.cert-row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.cert-row:first-child{border-top:0}
+.cert-row .cert-ic{width:34px;height:34px;border-radius:9px}
+.cert-row .cert-ic svg{width:18px;height:18px}
+.cert-main b{font-weight:600}
+.cert-org{color:var(--muted);font-size:.88rem;margin-left:8px}
+.cert-org::before{content:"· ";}
+.cert-main p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+.cert-main .ptags{margin-top:6px}
+.cert-dates{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.cert-dates small{color:var(--muted);font-size:.76rem;white-space:nowrap}
+@media (max-width:600px){.cert-row{grid-template-columns:auto 1fr}.cert-dates{grid-column:2;flex-direction:row;align-items:center;gap:8px}.cert-org{display:block;margin-left:0}.cert-org::before{content:""}}

@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -143,6 +143,10 @@
     for (const e of shown((D.experiences || {}).items)) push(expsByForm, e.formation_id, e);
     for (const p of shown((D.projets || {}).items)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
     const projA = p => `<a href="#projets">${esc(tr(p.titre))}</a>`;
+    const certsValid = shown((D.certifications || {}).items).filter(c => !C.isExpired(c.expiration));
+    const certsByForm = {}, certsByExp = {};
+    for (const c of certsValid) { push(certsByForm, c.formation_id, c); push(certsByExp, c.experience_id, c); }
+    const certA = c => `<a href="#certifications">${esc(tr(c.titre))}</a>`;
     const linkLine = (icon, label, items) => items.length ? `<div class="linked">${svg(ICONS[icon])}<span>${label} ${items.join(', ')}</span></div>` : '';
     const datePill = (txt, cur) => txt ? `<span class="date${cur ? ' cur' : ''}">${svg(ICONS.cal)}${esc(txt)}</span>` : '';
 
@@ -179,6 +183,7 @@
               ${bullets(e.missions)}
               ${linkLine('cap', t('during'), formsById[e.formation_id] ? [`<a href="#formations">${esc(tr(formsById[e.formation_id].diplome))}</a>`] : [])}
               ${linkLine('tool', t('projectsLinked'), (projsByExp[e.id] || []).map(projA))}
+              ${linkLine('award', t('certsLinked'), (certsByExp[e.id] || []).map(certA))}
             </div></article>`;
         }).join('')}</div>`;
       } },
@@ -186,7 +191,7 @@
         const s = D.projets || {};
         const items = shown(s.items);
         if (!items.length) return '';
-        return head(s, t('projets')) + `<div class="grid-2">${items.map(p => `
+        return head(s, t('projets')) + `<div class="proj-list">${items.map(p => `
           <article class="card project">
             ${p.image ? `<img class="proj-img" src="${esc(url(p.image))}" alt="">` : ''}
             <div class="proj-h">${p.image ? '' : `<div class="icon">${svg(ICONS[p.icone] || ICONS.engrenage)}</div>`}
@@ -226,20 +231,27 @@
               ${tr(f.details) ? `<p class="ctx">${esc(tr(f.details))}</p>` : ''}
               ${linkLine('case', t('linkedExp'), (expsByForm[f.id] || []).map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
               ${linkLine('tool', t('projectsLinked'), (projsByForm[f.id] || []).map(projA))}
+              ${linkLine('award', t('certsLinked'), (certsByForm[f.id] || []).map(certA))}
             </div></article>`;
         }).join('')}</div>`;
       } },
       certifications: { html: () => {
         const s = D.certifications || {};
-        const items = C.sortRecent(shown(s.items), 'date', 'date');
+        const items = C.sortRecent(certsValid, 'date', 'date');
         const langs = list(s.langues), ints = list(s.interets).map(tr).filter(Boolean);
         if (!items.length && !langs.length && !ints.length) return '';
         return head(s, 'Certifications') +
-          (items.length ? `<div class="certs">${items.map(c => `<div class="cert">
-            <div class="cert-ic">${svg(ICONS.award)}</div>
-            <div class="cert-b"><b>${esc(tr(c.titre))}</b>
-              <small>${esc([tr(c.organisme), C.fmtDate(c.date, lang)].filter(Boolean).join(' · '))}</small>
-              ${tr(c.description) ? `<p>${esc(tr(c.description))}</p>` : ''}</div></div>`).join('')}</div>` : '') +
+          (items.length ? `<div class="certs-list">${items.map(c => {
+            const exp = C.fmtDate(c.expiration, lang);
+            const tags = [expsById[c.experience_id] && `<a class="ptag" href="#experiences">${svg(ICONS.case)}${esc(tr(expsById[c.experience_id].poste))}</a>`,
+              formsById[c.formation_id] && `<a class="ptag" href="#formations">${svg(ICONS.cap)}${esc(tr(formsById[c.formation_id].diplome))}</a>`].filter(Boolean).join('');
+            return `<div class="cert-row">
+              <div class="cert-ic">${svg(ICONS.award)}</div>
+              <div class="cert-main"><b>${esc(tr(c.titre))}</b>${tr(c.organisme) ? `<span class="cert-org">${esc(tr(c.organisme))}</span>` : ''}
+                ${tr(c.description) ? `<p>${esc(tr(c.description))}</p>` : ''}${tags ? `<div class="ptags">${tags}</div>` : ''}</div>
+              <div class="cert-dates">${C.fmtDate(c.date, lang) ? `<span class="date">${svg(ICONS.cal)}${esc(C.fmtDate(c.date, lang))}</span>` : ''}${exp ? `<small>${t('validUntil')} ${esc(exp)}</small>` : ''}</div>
+            </div>`;
+          }).join('')}</div>` : '') +
           (langs.length || ints.length ? `<div class="extra">
             ${langs.length ? `<div class="card"><h3>${svg(ICONS.globe)}${t('langues')}</h3><ul class="kv">${langs.map(l => `<li><span>${esc(tr(l.langue))}</span><b>${esc(tr(l.niveau))}</b></li>`).join('')}</ul></div>` : ''}
             ${ints.length ? `<div class="card"><h3>${svg(ICONS.heart)}${t('interets')}</h3><div class="chips">${ints.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>` : ''}

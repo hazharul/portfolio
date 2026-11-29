@@ -121,15 +121,22 @@
   const LINK = {
     formations: { label: it => T(it.diplome) || 'Formation sans titre', icon: '🎓', prefix: 'f-' },
     experiences: { label: it => (T(it.poste) || 'Expérience') + (T(it.entreprise) ? ' — ' + T(it.entreprise) : ''), icon: '💼', prefix: 'e-' },
-    projets: { label: it => T(it.titre) || 'Projet sans titre', icon: '🛠️', prefix: 'p-' }
+    projets: { label: it => T(it.titre) || 'Projet sans titre', icon: '🛠️', prefix: 'p-' },
+    certifications: { label: it => T(it.titre) || 'Certification sans titre', icon: '📜', prefix: 'c-' }
   };
   const byId = (f, id) => id ? itemsOf(f).find(x => x.id === id) : null;
   const formationOf = it => { const fo = byId('formations', it.formation_id); return fo ? '🎓 ' + LINK.formations.label(fo) : 'Sans formation liée'; };
   const countLinks = (it, src, key, word) => { const n = itemsOf(src).filter(x => it.id && x[key] === it.id).length; return n ? n + ' ' + word + (n > 1 ? 's' : '') : ''; };
   const expCount = it => {
-    const a = countLinks(it, 'experiences', 'formation_id', 'expérience'), b = countLinks(it, 'projets', 'formation_id', 'projet');
-    return a || b ? '🔗 ' + [a, b].filter(Boolean).join(', ') : 'Aucune liaison';
+    const x = [countLinks(it, 'experiences', 'formation_id', 'expérience'), countLinks(it, 'projets', 'formation_id', 'projet'), countLinks(it, 'certifications', 'formation_id', 'certification')].filter(Boolean);
+    return x.length ? '🔗 ' + x.join(', ') : 'Aucune liaison';
   };
+  const certState = it => {
+    if (C.isExpired(it.expiration)) return '⛔ Expirée (masquée sur le site)';
+    const e = C.fmtDate(it.expiration, S.lang);
+    return e ? '⏳ Valable jusqu’à ' + e : '';
+  };
+  const certLinks = it => [byId('experiences', it.experience_id) && '💼 ' + T(byId('experiences', it.experience_id).poste), byId('formations', it.formation_id) && '🎓 ' + T(byId('formations', it.formation_id).diplome)].filter(Boolean).join(' · ');
   const projLinks = it => {
     const x = [it.entreprise && '🏢 ' + it.entreprise, byId('experiences', it.experience_id) && '💼 ' + T(byId('experiences', it.experience_id).poste), byId('formations', it.formation_id) && '🎓 ' + T(byId('formations', it.formation_id).diplome)].filter(Boolean);
     return x.length ? x.join(' · ') : 'Aucune liaison';
@@ -208,6 +215,7 @@
           { k: 'debut', l: 'Date de début', type: 'monthyear' },
           { k: 'fin', l: 'Date de fin', type: 'monthyear', showIf: it => !it.en_cours },
           { k: '_projets', l: 'Projets menés pendant cette expérience', type: 'backlinks', source: 'projets', key: 'experience_id', full: 1 },
+          { k: '_certifs', l: 'Certifications liées à cette expérience', type: 'backlinks', source: 'certifications', key: 'experience_id', full: 1 },
           { k: 'missions', l: 'Missions et réalisations', type: 'strings', t: 1, full: 1, add: 'Ajouter une mission', hint: 'Conseil : commencez par un verbe d’action et donnez un résultat chiffré si possible (ex. « Réduit de 20 % les arrêts de la ligne 3 »).' }
         ]
       }]
@@ -263,7 +271,8 @@
           { k: 'badge', l: 'Mention ou étiquette (facultatif)', t: 1, ph: 'Ex. : Mention Très Bien' },
           { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' },
           { k: '_liens', l: 'Expériences liées à cette formation', type: 'backlinks', source: 'experiences', key: 'formation_id', full: 1, hint: 'Le lien est le même que celui choisi dans la fiche de l’expérience : modifier l’un modifie l’autre.' },
-          { k: '_projets', l: 'Projets liés à cette formation', type: 'backlinks', source: 'projets', key: 'formation_id', full: 1 }
+          { k: '_projets', l: 'Projets liés à cette formation', type: 'backlinks', source: 'projets', key: 'formation_id', full: 1 },
+          { k: '_certifs', l: 'Certifications liées à cette formation', type: 'backlinks', source: 'certifications', key: 'formation_id', full: 1 }
         ]
       }]
     },
@@ -271,12 +280,16 @@
       id: 'certifications', label: 'Certifications et langues', icon: 'award', desc: 'Certifications, langues et centres d’intérêt.',
       fields: [...HEAD,
         {
-          k: 'items', l: 'Certifications', type: 'list', add: 'Ajouter une certification', auto: ['date', 'date'], hideable: 1,
-          sum: i => [T(i.titre) || 'Nouvelle certification', [C.fmtDate(i.date, S.lang), T(i.organisme)].filter(Boolean).join(' · ')],
+          k: 'items', l: 'Certifications', type: 'list', add: 'Ajouter une certification', auto: ['date', 'date'], hideable: 1, idPrefix: 'c-',
+          sum: i => [T(i.titre) || 'Nouvelle certification', [C.fmtDate(i.date, S.lang), T(i.organisme), certState(i), certLinks(i)].filter(Boolean).join(' · ')],
+          hidden: i => C.isExpired(i.expiration),
           fields: [
             { k: 'titre', l: 'Intitulé', t: 1, full: 1 },
+            { k: 'organisme', l: 'Organisme de formation', t: 1, full: 1 },
             { k: 'date', l: 'Date d’obtention', type: 'monthyear', hint: 'Le mois est facultatif.' },
-            { k: 'organisme', l: 'Organisme de formation', t: 1 },
+            { k: 'expiration', l: 'Date d’expiration (facultatif)', type: 'monthyear', hint: 'Laissez vide si elle n’expire pas. Une fois la date passée, la certification n’apparaît plus sur le site.' },
+            { k: 'experience_id', l: 'Expérience liée', type: 'link', target: 'experiences', empty: '— Aucune expérience liée —' },
+            { k: 'formation_id', l: 'Formation liée', type: 'link', target: 'formations' },
             { k: 'description', l: 'Description (facultatif)', type: 'textarea', t: 1, full: 1 }
           ]
         },
@@ -344,7 +357,7 @@
   const SEC = Object.fromEntries(SECTIONS.filter(s => s.id).map(s => [s.id, s]));
   const newId = p => p + Math.random().toString(16).slice(2, 8);
   function unlinkAll(id) {
-    for (const [src, keys] of [['experiences', ['formation_id']], ['projets', ['formation_id', 'experience_id']]])
+    for (const [src, keys] of [['experiences', ['formation_id']], ['projets', ['formation_id', 'experience_id']], ['certifications', ['formation_id', 'experience_id']]])
       for (const x of itemsOf(src)) for (const k of keys) if (x[k] === id) { x[k] = ''; touch(src); }
   }
   function ensureId(item, prefix) { if (item && !item.id) { item.id = newId(prefix); S.newIds.add(item.id); } return item && item.id; }
@@ -603,6 +616,10 @@
     renderView();
   }
 
+  window.addEventListener('hashchange', () => {
+    const v = location.hash.replace('#/', '');
+    if (els.content && SEC[v] && v !== S.view) { S.view = v; renderView(); window.scrollTo(0, 0); }
+  });
   function go(id) {
     S.view = id;
     history.replaceState(null, '', '#/' + id);
@@ -705,8 +722,8 @@
 
   /* ---------- Page « Liaisons » : schéma + gestion des liens ---------- */
   function linksView() {
-    const forms = itemsOf('formations'), exps = itemsOf('experiences'), projs = itemsOf('projets');
-    [...forms].forEach(x => ensureId(x, 'f-')); exps.forEach(x => ensureId(x, 'e-')); projs.forEach(x => ensureId(x, 'p-'));
+    const forms = itemsOf('formations'), exps = itemsOf('experiences'), projs = itemsOf('projets'), certs = itemsOf('certifications');
+    [...forms].forEach(x => ensureId(x, 'f-')); exps.forEach(x => ensureId(x, 'e-')); projs.forEach(x => ensureId(x, 'p-')); certs.forEach(x => ensureId(x, 'c-'));
     const wrap = h('div', { class: 'lk-page' });
     wrap.append(h('div', { class: 'lang-note', html: icon('link') + '<span>Chaque trait relie deux éléments. Choisissez les liens directement dans les cartes ; passez la souris sur une carte pour voir ses liens. Les liens s’affichent aussi sur le site public (« Dans le cadre de… », « Expérience associée… »). Pensez à <b>Publier</b>.</span>' }));
     const board = h('div', { class: 'lk' });
@@ -721,6 +738,7 @@
       return sel;
     };
     const openIn = (section, item) => { S.open.add(item); go(section); };
+    const SECTION_OF = { formations: 'formations', experiences: 'experiences', projets: 'projets', certifications: 'certifications' };
     const node = (src, it, sub, controls) => {
       const n = h('div', { class: 'lk-node lk-' + src, 'data-id': it.id },
         h('div', { class: 'lk-top' }, h('span', { class: 'lk-ic' }, LINK[src].icon),
@@ -745,10 +763,16 @@
         h('label', {}, '💼 Expérience', optSel('experiences', it.experience_id, '— Aucune —', v => { it.experience_id = v; changed('projets'); })),
         h('label', {}, '🎓 Formation', optSel('formations', it.formation_id, '— Aucune —', v => { it.formation_id = v; changed('projets'); }))]);
     });
+    const certNodes = C.sortRecent(certs, 'date', 'date').map(it => node('certifications', it,
+      [C.fmtDate(it.date, S.lang), C.isExpired(it.expiration) ? 'expirée' : ''].filter(Boolean).join(' · '), [
+        h('label', {}, '💼 Expérience', optSel('experiences', it.experience_id, '— Aucune —', v => { it.experience_id = v; changed('certifications'); })),
+        h('label', {}, '🎓 Formation', optSel('formations', it.formation_id, '— Aucune —', v => { it.formation_id = v; changed('certifications'); }))]));
     board.append(
       col('🎓 Formations', 'c1', formNodes),
       col('💼 Expériences', 'c2', expNodes),
-      col('🛠️ Projets', 'c3', projNodes),
+      h('div', { class: 'lk-col c3' },
+        h('div', { class: 'lk-h' }, '🛠️ Projets', h('small', {}, projNodes.length)), ...projNodes,
+        h('div', { class: 'lk-h lk-h2' }, '📜 Certifications', h('small', {}, certNodes.length)), ...certNodes),
       h('datalist', { id: 'lk-co' }, [...new Set(exps.map(e => frOf(e.entreprise)).filter(Boolean))].map(n => h('option', { value: n }))));
     wrap.append(board);
 
@@ -758,6 +782,10 @@
       for (const p of projs) {
         if (p.experience_id && nodes.has(p.experience_id)) out.push([p.id, p.experience_id, 'pe']);
         if (p.formation_id && nodes.has(p.formation_id)) out.push([p.id, p.formation_id, 'pf']);
+      }
+      for (const c of certs) {
+        if (c.experience_id && nodes.has(c.experience_id)) out.push([c.id, c.experience_id, 'ce']);
+        if (c.formation_id && nodes.has(c.formation_id)) out.push([c.id, c.formation_id, 'cf']);
       }
       return out;
     };
@@ -918,7 +946,7 @@
             h('span', { class: 'chip-txt' }, LINK[src].icon + ' ' + LINK[src].label(x)),
             h('button', { type: 'button', class: 'chip-x', title: 'Retirer le lien', 'aria-label': 'Retirer le lien', onclick: () => { x[key] = ''; touch(src); changed(); draw(); } }, '×')))
             : h('span', { class: 'hint' }, 'Aucun élément lié pour le moment.'));
-          const sel = h('select', { class: 'inp' }, h('option', { value: '' }, '🔗 Lier ' + (src === 'projets' ? 'un projet' : 'une expérience') + '…'),
+          const sel = h('select', { class: 'inp' }, h('option', { value: '' }, '🔗 Lier ' + ({ projets: 'un projet', certifications: 'une certification' }[src] || 'une expérience') + '…'),
             others.map(x => { ensureId(x, LINK[src].prefix); return h('option', { value: x.id }, LINK[src].label(x) + (x[key] ? ' (déjà lié ailleurs)' : '')); }));
           sel.addEventListener('change', () => { const x = all.find(y => y.id === sel.value); if (!x) return; x[key] = obj.id; touch(src); if (S.newIds.has(obj.id)) touch(own); changed(); draw(); });
           box.replaceChildren(chips, sel);
@@ -1066,7 +1094,7 @@
 
   function listField(f, arr, file, onCount = () => {}) {
     const box = h('div', { class: 'items' });
-    const isHidden = it => f.eyeKey ? it[f.eyeKey] === false : !!it.masque;
+    const isHidden = it => (f.eyeKey ? it[f.eyeKey] === false : !!it.masque) || !!(f.hidden && f.hidden(it));
     const draw = (focusItem) => {
       box.replaceChildren();
       if (!arr.length && f.empty) box.append(h('p', { class: 'empty' }, f.empty));
