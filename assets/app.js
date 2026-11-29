@@ -150,6 +150,13 @@
     for (const c of certsValid) { push(certsByForm, c.formation_id, c); push(certsByExp, c.experience_id, c); }
     const certA = c => `<a href="#certifications">${esc(tr(c.titre))}</a>`;
     const linkLine = (icon, label, items) => items.length ? `<div class="linked">${svg(ICONS[icon])}<span>${label} ${items.join(', ')}</span></div>` : '';
+    const imgsOf = x => list(x.images).length ? list(x.images) : (x.image ? [x.image] : []);
+    const thumbs = (x, title) => {
+      const imgs = imgsOf(x);
+      if (!imgs.length) return '';
+      const g = 'g' + Math.random().toString(36).slice(2, 8);
+      return `<div class="thumbs">${imgs.map((src, i) => `<button type="button" class="thumb" data-lb="${g}" data-i="${i}" data-src="${esc(url(src))}" data-cap="${esc(title)}" aria-label="${esc(title)} – image ${i + 1}"><img src="${esc(url(src))}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    };
     const datePill = (txt, cur) => txt ? `<span class="date${cur ? ' cur' : ''}">${svg(ICONS.cal)}${esc(txt)}</span>` : '';
 
     const R = {
@@ -190,7 +197,7 @@
                 ${projs.length ? `<span class="acc-count">${svg(ICONS.tool)}${projs.length}</span>` : ''}</span>
               <span class="acc-sign" aria-hidden="true"></span>
             </button>
-            <div class="acc-body" id="${pid}"><div class="acc-inner">
+            <div class="acc-body" id="${pid}"><div class="acc-inner with-thumbs${imgsOf(e).length ? ' has-img' : ''}"><div>
               ${bullets(e.missions)}
               ${projs.length ? `<div class="acc-projs"><span class="acc-projs-h">${svg(ICONS.tool)}${t('projectsLinked').replace(' :', '').replace(':', '')}</span>${projs.map(p => `
                 <a class="mini-proj" href="${projHref(p)}" data-proj="${esc(p.id || '')}">
@@ -200,7 +207,7 @@
                 </a>`).join('')}</div>` : ''}
               ${linkLine('cap', t('during'), fo ? [`<a href="#formations">${esc(tr(fo.diplome))}</a>`] : [])}
               ${linkLine('award', t('certsLinked'), certs.map(certA))}
-            </div></div>
+            </div>${thumbs(e, tr(e.poste))}</div></div>
           </article>`;
         }).join('')}</div>`;
       } },
@@ -219,17 +226,17 @@
               <span class="logo edu">${svg(ICONS[p.icone] || ICONS.engrenage)}</span>
               <span class="acc-title"><b>${esc(tr(p.titre))}</b>
                 <small>${esc([p.entreprise, expsById[p.experience_id] ? tr(expsById[p.experience_id].poste) : ''].filter(Boolean).join(' · '))}</small></span>
-              <span class="acc-meta">${p.annee ? `<span class="date">${svg(ICONS.cal)}${esc(p.annee)}</span>` : ''}${p.image ? `<span class="acc-count" title="Photo">📷</span>` : ''}</span>
+              <span class="acc-meta">${p.annee ? `<span class="date">${svg(ICONS.cal)}${esc(p.annee)}</span>` : ''}${imgsOf(p).length ? `<span class="acc-count" title="Photos">📷 ${imgsOf(p).length}</span>` : ''}</span>
               <span class="acc-sign" aria-hidden="true"></span>
             </button>
-            <div class="acc-body" id="${pid}-b"><div class="acc-inner proj-inner${p.image ? ' has-img' : ''}">
-              ${p.image ? `<a class="proj-photo" href="${esc(url(p.image))}" target="_blank" rel="noopener"><img src="${esc(url(p.image))}" alt="${esc(tr(p.titre))}" loading="lazy"></a>` : ''}
+            <div class="acc-body" id="${pid}-b"><div class="acc-inner with-thumbs${imgsOf(p).length ? ' has-img' : ''}">
               <div class="proj-txt">
                 ${tr(p.description) ? `<p class="ctx" style="margin-top:0">${esc(tr(p.description))}</p>` : ''}
                 ${bullets(p.points)}
                 ${tr(p.resultat) ? `<div class="result">${svg(ICONS.check)}<span><b>${t('result')} :</b> ${esc(tr(p.resultat))}</span></div>` : ''}
                 ${tags ? `<div class="ptags">${tags}</div>` : ''}
               </div>
+              ${thumbs(p, tr(p.titre))}
             </div></div>
           </article>`;
         }).join('')}</div>`;
@@ -261,13 +268,13 @@
                 ${n ? `<span class="acc-count" title="${t('linksCount')}">${svg(ICONS.link)}${n}</span>` : ''}</span>
               <span class="acc-sign" aria-hidden="true"></span>
             </button>
-            <div class="acc-body" id="${pid}"><div class="acc-inner">
+            <div class="acc-body" id="${pid}"><div class="acc-inner with-thumbs${imgsOf(f).length ? ' has-img' : ''}"><div>
               ${tags ? `<div class="tags" style="margin-top:0">${tags}</div>` : ''}
               ${tr(f.details) ? `<p class="ctx">${esc(tr(f.details))}</p>` : ''}
               ${linkLine('case', t('linkedExp'), exps.map(e => `<a href="#experiences">${esc([tr(e.poste), tr(e.entreprise)].filter(Boolean).join(' — '))}</a>`))}
               ${linkLine('tool', t('projectsLinked'), projs.map(projA))}
               ${linkLine('award', t('certsLinked'), certs.map(certA))}
-            </div></div>
+            </div>${thumbs(f, tr(f.diplome))}</div></div>
           </article>`;
         }).join('')}</div>`;
       } },
@@ -284,7 +291,7 @@
             return `<div class="cert-row">
               <div class="cert-ic">${svg(ICONS.award)}</div>
               <div class="cert-main"><b>${esc(tr(c.titre))}</b>${tr(c.organisme) ? `<span class="cert-org">${esc(tr(c.organisme))}</span>` : ''}
-                ${tr(c.description) ? `<p>${esc(tr(c.description))}</p>` : ''}${tags ? `<div class="ptags">${tags}</div>` : ''}</div>
+                ${tr(c.description) ? `<p>${esc(tr(c.description))}</p>` : ''}${tags ? `<div class="ptags">${tags}</div>` : ''}${thumbs(c, tr(c.titre))}</div>
               <div class="cert-dates">${C.fmtDate(c.date, lang) ? `<span class="date">${svg(ICONS.cal)}${esc(C.fmtDate(c.date, lang))}</span>` : ''}${exp ? `<small>${t('validUntil')} ${esc(exp)}</small>` : ''}</div>
             </div>`;
           }).join('')}</div>` : '') +
@@ -298,7 +305,7 @@
         return secs.map(s => `<div class="free-sec">${head(s, '')}<div class="free">${list(s.elements).map(e => `
           <div class="card free-item"><div class="free-top"><h3>${esc(tr(e.titre))}</h3>${datePill(tr(e.date))}</div>
           ${tr(e.sous_titre) ? `<div class="org">${esc(tr(e.sous_titre))}</div>` : ''}
-          ${tr(e.description) ? `<p class="ctx">${esc(tr(e.description))}</p>` : ''}</div>`).join('')}</div></div>`).join('');
+          ${tr(e.description) ? `<p class="ctx">${esc(tr(e.description))}</p>` : ''}${thumbs(e, tr(e.titre))}</div>`).join('')}</div></div>`).join('');
       } },
       contact: { nav: 'contact', html: () => {
         const c = D.contact || {};
@@ -337,7 +344,34 @@
   }
   render();
 
+  /* Visionneuse : clic sur une vignette -> image en grand, ← → pour naviguer, Échap pour fermer */
+  const lb = document.createElement('div');
+  lb.className = 'lightbox'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+  lb.innerHTML = '<button class="lb-close" type="button" aria-label="Fermer">×</button><button class="lb-prev" type="button" aria-label="Précédente">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" type="button" aria-label="Suivante">›</button>';
+  document.body.appendChild(lb);
+  let lbList = [], lbI = 0, lbBack = null;
+  const lbShow = () => {
+    const b = lbList[lbI];
+    lb.querySelector('img').src = b.dataset.src;
+    lb.querySelector('figcaption').textContent = b.dataset.cap + (lbList.length > 1 ? `  (${lbI + 1}/${lbList.length})` : '');
+    lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = lbList.length < 2;
+  };
+  const lbOpen = btn => { lbList = [...document.querySelectorAll(`.thumb[data-lb="${btn.dataset.lb}"]`)]; lbI = lbList.indexOf(btn); lbBack = btn; lb.hidden = false; document.body.classList.add('lb-on'); lbShow(); lb.querySelector('.lb-close').focus(); };
+  const lbClose = () => { lb.hidden = true; document.body.classList.remove('lb-on'); lbBack && lbBack.focus(); };
+  const lbMove = d => { lbI = (lbI + d + lbList.length) % lbList.length; lbShow(); };
+  lb.addEventListener('click', e => {
+    if (e.target.closest('.lb-prev')) return lbMove(-1);
+    if (e.target.closest('.lb-next')) return lbMove(1);
+    if (e.target.closest('.lb-close') || !e.target.closest('figure')) lbClose();
+  });
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbMove(-1); else if (e.key === 'ArrowRight') lbMove(1);
+  });
+
   document.addEventListener('click', e => {
+    const th = e.target.closest('.thumb');
+    if (th) { e.preventDefault(); lbOpen(th); return; }
     const link = e.target.closest('a[data-proj]');
     if (link) {
       const item = document.getElementById('proj-' + link.dataset.proj);

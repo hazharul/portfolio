@@ -314,3 +314,13 @@ select.inp.sm{padding-right:28px;background-position:right 8px center}
 .item:not(.open) .ok-btn{display:none}
 .ok-btn{background:#22c55e !important;border-color:#22c55e !important;color:#06210f !important}
 @media (max-width:900px){.vbar{margin:0 12px 12px;flex-wrap:wrap}.vbar-txt{flex-basis:100%}}
+
+/* ---------- Galerie d'images ---------- */
+.gallery{display:flex;flex-wrap:wrap;gap:10px}
+.g-item{position:relative;width:132px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfcfe}
+.g-item img{display:block;width:100%;height:92px;object-fit:cover;background:#eef2f8}
+.g-acts{display:flex;justify-content:center;gap:2px;padding:3px}
+.g-acts .icon-btn{width:26px;height:26px}
+.g-first{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;background:rgba(17,28,46,.8);color:#fff;padding:2px 6px;border-radius:5px}
+.g-add{width:132px;min-height:124px;border:1.5px dashed var(--line-2);border-radius:10px;background:transparent;color:var(--accent);font-weight:600;font-size:12.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.g-add:hover{border-color:var(--accent);background:var(--accent-soft)}

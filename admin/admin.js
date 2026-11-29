@@ -13,7 +13,7 @@
     api: 'https://api.github.com'
   };
   const TOKEN_KEY = 'portfolio-admin-token';
-  const BUILD = '29/11 20h15';
+  const BUILD = '29/11 21h00';
   const BASE = window.PORTFOLIO_BASE || '../';
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else start();
   function start() {
@@ -231,6 +231,7 @@
           { k: 'fin', l: 'Date de fin', type: 'monthyear', showIf: it => !it.en_cours },
           { k: '_projets', l: 'Projets menés pendant cette expérience', type: 'backlinks', source: 'projets', key: 'experience_id', full: 1 },
           { k: '_certifs', l: 'Certifications liées à cette expérience', type: 'backlinks', source: 'certifications', key: 'experience_id', full: 1 },
+          { k: 'images', l: 'Images (plusieurs possibles)', type: 'images', full: 1 },
           { k: 'missions', l: 'Missions et réalisations', type: 'strings', t: 1, full: 1, add: 'Ajouter une mission', hint: 'Conseil : commencez par un verbe d’action et donnez un résultat chiffré si possible (ex. « Réduit de 20 % les arrêts de la ligne 3 »).' }
         ]
       }]
@@ -254,7 +255,7 @@
           { k: 'description', l: 'Contexte (facultatif)', type: 'textarea', t: 1, full: 1, ph: 'Le problème de départ, en une ou deux phrases.' },
           { k: 'points', l: 'Ce que j’ai fait', type: 'strings', t: 1, full: 1, add: 'Ajouter une action' },
           { k: 'resultat', l: 'Résultat / impact (facultatif)', t: 1, full: 1, ph: 'Ex. : –30 % d’erreurs de contrôle, poste accessible à 4 opérateurs' },
-          { k: 'image', l: 'Image (remplace l’icône)', type: 'image', full: 1 }
+          { k: 'images', l: 'Images (plusieurs possibles)', type: 'images', full: 1 }
         ]
       }]
     },
@@ -285,6 +286,7 @@
           { k: 'obtenu', l: 'Diplôme obtenu', type: 'toggle', def: false },
           { k: 'badge', l: 'Mention ou étiquette (facultatif)', t: 1, ph: 'Ex. : Mention Très Bien' },
           { k: 'details', l: 'Détails', t: 1, full: 1, ph: 'Ex. : Spécialité Supply Chain et Numérique' },
+          { k: 'images', l: 'Images (plusieurs possibles)', type: 'images', full: 1 },
           { k: '_liens', l: 'Expériences liées à cette formation', type: 'backlinks', source: 'experiences', key: 'formation_id', full: 1, hint: 'Le lien est le même que celui choisi dans la fiche de l’expérience : modifier l’un modifie l’autre.' },
           { k: '_projets', l: 'Projets liés à cette formation', type: 'backlinks', source: 'projets', key: 'formation_id', full: 1 },
           { k: '_certifs', l: 'Certifications liées à cette formation', type: 'backlinks', source: 'certifications', key: 'formation_id', full: 1 }
@@ -305,7 +307,8 @@
             { k: 'expiration', l: 'Date d’expiration (facultatif)', type: 'monthyear', hint: 'Laissez vide si elle n’expire pas. Une fois la date passée, la certification n’apparaît plus sur le site.' },
             { k: 'experience_id', l: 'Expérience liée', type: 'link', target: 'experiences', empty: '— Aucune expérience liée —' },
             { k: 'formation_id', l: 'Formation liée', type: 'link', target: 'formations' },
-            { k: 'description', l: 'Description (facultatif)', type: 'textarea', t: 1, full: 1 }
+            { k: 'description', l: 'Description (facultatif)', type: 'textarea', t: 1, full: 1 },
+            { k: 'images', l: 'Images (attestation, photo…)', type: 'images', full: 1 }
           ]
         },
         {
@@ -331,7 +334,8 @@
               { k: 'titre', l: 'Titre', t: 1 },
               { k: 'date', l: 'Date ou période', t: 1, ph: 'Ex. : 2024 – 2025' },
               { k: 'sous_titre', l: 'Lieu / organisme', t: 1, full: 1 },
-              { k: 'description', l: 'Description', type: 'textarea', t: 1, full: 1 }
+              { k: 'description', l: 'Description', type: 'textarea', t: 1, full: 1 },
+              { k: 'images', l: 'Images (plusieurs possibles)', type: 'images', full: 1 }
             ]
           }
         ]
@@ -1048,6 +1052,7 @@
         check();
         return wrapF(inp, msg);
       }
+      case 'images': return wrapF(imagesCtrl(f, obj, file, changed));
       case 'image': case 'file':
         return wrapF(fileCtrl(f, obj, file, changed));
       case 'link': {
@@ -1095,6 +1100,47 @@
         return wrapF(inp);
       }
     }
+  }
+
+  function readAsUpload(fl) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const safe = fl.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').toLowerCase();
+        const path = `assets/uploads/${Date.now()}-${Math.random().toString(16).slice(2, 6)}-${safe}`;
+        S.uploads.set(path, String(r.result).split(',')[1]);
+        S.previews.set(path, r.result);
+        res(path);
+      };
+      r.onerror = rej;
+      r.readAsDataURL(fl);
+    });
+  }
+  function imagesCtrl(f, obj, file, changed) {
+    if (!Array.isArray(obj[f.k])) obj[f.k] = obj[f.k] ? [obj[f.k]] : [];
+    const arr = obj[f.k];
+    const box = h('div', { class: 'gallery' });
+    const input = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: true, style: 'display:none' });
+    input.addEventListener('change', async () => {
+      const files = [...input.files]; input.value = '';
+      for (const fl of files) {
+        if (fl.size > 10 * 1024 * 1024) { toast('« ' + fl.name + ' » est trop lourde (10 Mo maximum).'); continue; }
+        arr.push(await readAsUpload(fl));
+      }
+      changed(); updateStatus(); draw();
+    });
+    const draw = () => {
+      box.replaceChildren(...arr.map((p, i) => h('div', { class: 'g-item' },
+        h('img', { src: photoSrc(p), alt: '' }),
+        h('div', { class: 'g-acts' },
+          iconBtn('up', 'Avant', () => { if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; changed(); draw(); } }),
+          iconBtn('down', 'Après', () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; changed(); draw(); } }),
+          iconBtn('trash', 'Retirer', () => { arr.splice(i, 1); changed(); draw(); }, 'del')),
+        i === 0 ? h('span', { class: 'g-first' }, 'Principale') : null)),
+        h('button', { type: 'button', class: 'g-add', onclick: () => input.click(), html: icon('plus') + '<span>Ajouter des images</span>' }), input);
+    };
+    draw();
+    return box;
   }
 
   function fileCtrl(f, obj, file, changed, lang = 'fr') {
@@ -1222,7 +1268,7 @@
   function newItem(f) {
     const o = {};
     for (const sf of f.fields) {
-      if (sf.type === 'strings' || sf.type === 'skills' || sf.type === 'list') o[sf.k] = [];
+      if (sf.type === 'strings' || sf.type === 'skills' || sf.type === 'list' || sf.type === 'images') o[sf.k] = [];
       else if (sf.type === 'toggle') o[sf.k] = sf.def ?? false;
       else if (sf.type === 'select') o[sf.k] = sf.options[0][0];
       else if (sf.type === 'contract') o[sf.k] = Object.keys(C.contrats)[0];
