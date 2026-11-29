@@ -1,20 +1,3 @@
 {
-  "items": [
-    {
-      "valeur": "2 ans",
-      "libelle": "d'apprentissage chez L'Oréal"
-    },
-    {
-      "valeur": "2",
-      "libelle": "projets d'amélioration industrielle"
-    },
-    {
-      "valeur": "Mention TB",
-      "libelle": "au Bac Pro MSPC"
-    },
-    {
-      "valeur": "B2V",
-      "libelle": "habilitation électrique"
-    }
-  ]
+  "items": []
 }
