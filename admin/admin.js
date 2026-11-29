@@ -297,12 +297,20 @@
     const popup = window.open(url, 'Netlify Authorization', `width=${w},height=${hh},left=${left},top=${top}`);
     if (!popup) { errEl.textContent = 'La fenêtre de connexion a été bloquée. Autorisez les fenêtres pop-up pour ce site.'; return; }
     errEl.textContent = '';
+    let done = false;
+    const hint = 'Si la petite fenêtre reste bloquée sur « Authorized », fermez-la puis cliquez à nouveau sur « Se connecter avec GitHub » : le deuxième essai passe directement.';
+    const slow = setTimeout(() => { if (!done) errEl.textContent = hint; }, 9000);
+    const watch = setInterval(() => {
+      if (done) { clearInterval(watch); return; }
+      if (popup.closed) { clearInterval(watch); clearTimeout(slow); errEl.textContent = 'Connexion non terminée. Cliquez à nouveau sur « Se connecter avec GitHub ».'; }
+    }, 700);
     const onMsg = e => {
       if (e.origin !== CFG.authBase || typeof e.data !== 'string') return;
       if (e.data === 'authorizing:github') { popup.postMessage(e.data, e.origin); return; }
       const m = e.data.match(/^authorization:github:(success|error):(.+)$/s);
       if (!m) return;
       window.removeEventListener('message', onMsg);
+      done = true; clearTimeout(slow); clearInterval(watch);
       try { popup.close(); } catch (er) {}
       let d = {}; try { d = JSON.parse(m[2]); } catch (er) {}
       if (m[1] === 'success' && d.token) {
