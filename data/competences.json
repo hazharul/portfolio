@@ -1,41 +1,119 @@
 {
-  "titre": "Compétences",
-  "sous_titre": "Technique, outils et savoir-être.",
+  "titre": {
+    "fr": "Compétences",
+    "en": "Skills"
+  },
+  "sous_titre": {
+    "fr": "Technique, outils et savoir-être.",
+    "en": "Technical skills, tools and soft skills."
+  },
   "groupes": [
     {
-      "titre": "Techniques",
+      "titre": {
+        "fr": "Techniques",
+        "en": "Technical"
+      },
       "items": [
-        "Maintenance préventive",
-        "Maintenance corrective",
-        "Maintenance améliorative",
-        "Diagnostic de pannes",
-        "Systèmes automatisés",
-        "Analyse des causes",
-        "Gestion des non-conformités",
-        "Lean",
-        "Résolution de problèmes"
+        {
+          "fr": "Maintenance préventive",
+          "en": "Preventive maintenance"
+        },
+        {
+          "fr": "Maintenance corrective",
+          "en": "Corrective maintenance"
+        },
+        {
+          "fr": "Maintenance améliorative",
+          "en": "Improvement maintenance"
+        },
+        {
+          "fr": "Diagnostic de pannes",
+          "en": "Fault diagnosis"
+        },
+        {
+          "fr": "Systèmes automatisés",
+          "en": "Automated systems"
+        },
+        {
+          "fr": "Analyse des causes",
+          "en": "Root-cause analysis"
+        },
+        {
+          "fr": "Gestion des non-conformités",
+          "en": "Non-conformity management"
+        },
+        {
+          "fr": "Lean",
+          "en": "Lean"
+        },
+        {
+          "fr": "Résolution de problèmes",
+          "en": "Problem solving"
+        }
       ]
     },
     {
-      "titre": "Outils & logiciels",
+      "titre": {
+        "fr": "Outils & logiciels",
+        "en": "Tools & software"
+      },
       "items": [
-        "GMAO",
-        "5S",
-        "Microsoft Office 365",
-        "Fusion 360",
-        "Ultimaker Cura",
-        "Modélisation & impression 3D"
+        {
+          "fr": "GMAO",
+          "en": "CMMS"
+        },
+        {
+          "fr": "5S",
+          "en": "5S"
+        },
+        {
+          "fr": "Microsoft Office 365",
+          "en": "Microsoft Office 365"
+        },
+        {
+          "fr": "Fusion 360",
+          "en": "Fusion 360"
+        },
+        {
+          "fr": "Ultimaker Cura",
+          "en": "Ultimaker Cura"
+        },
+        {
+          "fr": "Modélisation & impression 3D",
+          "en": "3D modelling & printing"
+        }
       ]
     },
     {
-      "titre": "Savoir-être",
+      "titre": {
+        "fr": "Savoir-être",
+        "en": "Soft skills"
+      },
       "items": [
-        "Travail en équipe",
-        "Communication avec les opérateurs",
-        "Réactivité terrain",
-        "Gestion des priorités",
-        "Rigueur & fiabilité",
-        "Amélioration continue"
+        {
+          "fr": "Travail en équipe",
+          "en": "Teamwork"
+        },
+        {
+          "fr": "Communication avec les opérateurs",
+          "en": "Communication with operators"
+        },
+        {
+          "fr": "Réactivité terrain",
+          "en": "Responsiveness on the shop floor"
+        },
+        {
+          "fr": "Gestion des priorités",
+          "en": "Prioritisation"
+        },
+        {
+          "fr": "Rigueur & fiabilité",
+          "en": "Rigour & reliability"
+        },
+        {
+          "fr": "Amélioration continue",
+          "en": "Continuous improvement"
+        }
       ]
     }
   ]

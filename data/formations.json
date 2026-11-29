@@ -1,36 +1,69 @@
 {
-  "titre": "Formation",
-  "sous_titre": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
+  "titre": {
+    "fr": "Formation",
+    "en": "Education"
+  },
+  "sous_titre": {
+    "fr": "Un parcours en alternance, du Bac Pro au diplôme d'ingénieur.",
+    "en": "A work-study path, from vocational baccalaureate to engineering degree."
+  },
   "items": [
     {
-      "diplome": "Diplôme d'ingénieur – Génie Industriel",
+      "diplome": {
+        "fr": "Diplôme d'ingénieur – Génie Industriel",
+        "en": "Engineering degree – Industrial Engineering"
+      },
       "etablissement": "ESIEE Paris – Université Gustave Eiffel",
       "lieu": "Champs-sur-Marne",
       "debut": "2026",
       "fin": "2029",
-      "badge": "Apprentissage",
+      "badge": {
+        "fr": "Apprentissage",
+        "en": "Apprenticeship"
+      },
       "obtenu": false,
-      "details": "Spécialité Supply Chain et Numérique"
+      "details": {
+        "fr": "Spécialité Supply Chain et Numérique",
+        "en": "Supply Chain & Digital specialisation"
+      }
     },
     {
-      "diplome": "BTS Maintenance des Systèmes – Option A",
+      "diplome": {
+        "fr": "BTS Maintenance des Systèmes – Option A",
+        "en": "BTS in Systems Maintenance – Option A (2-year technical degree)"
+      },
       "etablissement": "Lycée Robert Schuman",
       "lieu": "Dugny",
       "debut": "2024",
       "fin": "2026",
-      "badge": "Obtenu",
+      "badge": {
+        "fr": "Obtenu",
+        "en": "Obtained"
+      },
       "obtenu": true,
-      "details": "Systèmes de production, formation en apprentissage chez L'Oréal"
+      "details": {
+        "fr": "Systèmes de production, formation en apprentissage chez L'Oréal",
+        "en": "Production systems, apprenticeship at L'Oréal"
+      }
     },
     {
-      "diplome": "Bac Pro MSPC",
+      "diplome": {
+        "fr": "Bac Pro MSPC",
+        "en": "Vocational Baccalaureate MSPC"
+      },
       "etablissement": "Lycée Professionnel Voillaume",
       "lieu": "Aulnay-sous-Bois",
       "debut": "2021",
       "fin": "2024",
-      "badge": "Mention Très Bien",
+      "badge": {
+        "fr": "Mention Très Bien",
+        "en": "Highest honours"
+      },
       "obtenu": true,
-      "details": "Maintenance des Systèmes de Production Connectés"
+      "details": {
+        "fr": "Maintenance des Systèmes de Production Connectés",
+        "en": "Maintenance of Connected Production Systems"
+      }
     }
   ]
 }

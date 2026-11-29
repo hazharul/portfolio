@@ -1,27 +1,65 @@
 {
-  "titre": "Projets industriels",
-  "sous_titre": "Des améliorations concrètes, menées sur le terrain chez L'Oréal.",
+  "titre": {
+    "fr": "Projets industriels",
+    "en": "Industrial projects"
+  },
+  "sous_titre": {
+    "fr": "Des améliorations concrètes, menées sur le terrain chez L'Oréal.",
+    "en": "Concrete improvements carried out on the shop floor at L'Oréal."
+  },
   "items": [
     {
-      "titre": "Intégration d'un convoyeur pour des opérateurs autistes",
+      "titre": {
+        "fr": "Intégration d'un convoyeur pour des opérateurs autistes",
+        "en": "Conveyor integration for autistic operators"
+      },
       "annee": "2026",
       "icone": "convoyeur",
       "image": "",
+      "description": {
+        "fr": "",
+        "en": ""
+      },
       "points": [
-        "Amélioration de l'ergonomie du poste de travail",
-        "Réduction des contraintes physiques et meilleure accessibilité",
-        "Contribution à l'inclusion en environnement industriel"
+        {
+          "fr": "Amélioration de l'ergonomie du poste de travail",
+          "en": "Improved workstation ergonomics"
+        },
+        {
+          "fr": "Réduction des contraintes physiques et meilleure accessibilité",
+          "en": "Reduced physical strain and better accessibility"
+        },
+        {
+          "fr": "Contribution à l'inclusion en environnement industriel",
+          "en": "Contributing to inclusion in an industrial environment"
+        }
       ]
     },
     {
-      "titre": "Standardisation des programmes de caméras de contrôle",
+      "titre": {
+        "fr": "Standardisation des programmes de caméras de contrôle",
+        "en": "Standardising inspection camera programs"
+      },
       "annee": "2024",
       "icone": "camera",
       "image": "",
+      "description": {
+        "fr": "",
+        "en": ""
+      },
       "points": [
-        "Harmonisation des équipements de contrôle sur les lignes d'échantillons",
-        "Standardisation des processus et amélioration de la qualité",
-        "Opérateurs plus efficaces, moins d'erreurs et un gain de temps"
+        {
+          "fr": "Harmonisation des équipements de contrôle sur les lignes d'échantillons",
+          "en": "Harmonised inspection equipment on sample lines"
+        },
+        {
+          "fr": "Standardisation des processus et amélioration de la qualité",
+          "en": "Standardised processes and improved quality"
+        },
+        {
+          "fr": "Opérateurs plus efficaces, moins d'erreurs et un gain de temps",
+          "en": "More efficient operators, fewer errors and time saved"
+        }
       ]
     }
   ]

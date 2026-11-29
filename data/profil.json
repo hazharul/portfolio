@@ -1,16 +1,37 @@
 {
-  "accroche": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
-  "badge": "Apprenti ingénieur · ESIEE Paris – UGE",
-  "telephone": "+33 0745394164",
-  "cv_pdf": "assets/uploads/CV-Azharul-HOQUE.pdf",
   "prenom": "Azharul",
   "nom": "HOQUE",
-  "autres_liens": [],
+  "badge": {
+    "fr": "Apprenti ingénieur · ESIEE Paris – UGE",
+    "en": "Engineering apprentice · ESIEE Paris – UGE"
+  },
+  "titre": {
+    "fr": "Apprenti ingénieur Génie Industriel",
+    "en": "Industrial Engineering apprentice"
+  },
+  "accroche": {
+    "fr": "Apprenti ingénieur en **Génie Industriel – Supply Chain & Numérique**. Deux ans d'apprentissage en maintenance industrielle chez **L'Oréal**, avec un goût marqué pour l'amélioration continue, la fiabilité des installations et l'ergonomie des postes.",
+    "en": "Industrial Engineering apprentice specialising in **Supply Chain & Digital**. Two years of apprenticeship in industrial maintenance at **L'Oréal**, with a strong interest in continuous improvement, equipment reliability and workstation ergonomics."
+  },
   "photo": "assets/uploads/photo.jpg",
-  "titre": "Apprenti ingénieur Génie Industriel",
-  "ville": "Villepinte (93) · Île-de-France",
-  "permis": "Permis B",
+  "cv_pdf": {
+    "fr": "assets/uploads/CV-Azharul-HOQUE.pdf",
+    "en": ""
+  },
+  "ville": {
+    "fr": "Villepinte (93) · Île-de-France",
+    "en": "Villepinte (93) · Île-de-France, France"
+  },
+  "disponibilite": {
+    "fr": "Apprentissage 2026 – 2029",
+    "en": "Apprenticeship 2026 – 2029"
+  },
+  "permis": {
+    "fr": "Permis B",
+    "en": "Driving licence (B)"
+  },
   "email": "azharul.hoque@edu.esiee.fr",
-  "disponibilite": "Apprentissage 2026 – 2029",
-  "linkedin": "https://www.linkedin.com/in/hoque-azharul93"
+  "telephone": "+33 0745394164",
+  "linkedin": "https://www.linkedin.com/in/hoque-azharul93",
+  "autres_liens": []
 }

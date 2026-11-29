@@ -1,42 +1,96 @@
 {
-  "titre": "Certifications & formations complémentaires",
-  "sous_titre": "Habilitations et formations suivies en parallèle du parcours.",
+  "titre": {
+    "fr": "Certifications & formations complémentaires",
+    "en": "Certifications & additional training"
+  },
+  "sous_titre": {
+    "fr": "Habilitations et formations suivies en parallèle du parcours.",
+    "en": "Certifications and training completed alongside my studies."
+  },
   "items": [
     {
       "annee": "2026",
-      "titre": "Formation 3D",
-      "organisme": "HAVA 3D Academy (L'Oréal)"
+      "titre": {
+        "fr": "Formation 3D",
+        "en": "3D training"
+      },
+      "organisme": {
+        "fr": "HAVA 3D Academy (L'Oréal)",
+        "en": "HAVA 3D Academy (L'Oréal)"
+      }
     },
     {
       "annee": "2025",
-      "titre": "Habilitation électrique BR – B1V – B2 – B2V",
-      "organisme": "Lycée Robert Schuman"
+      "titre": {
+        "fr": "Habilitation électrique BR – B1V – B2 – B2V",
+        "en": "Electrical clearance BR – B1V – B2 – B2V"
+      },
+      "organisme": {
+        "fr": "Lycée Robert Schuman",
+        "en": "Lycée Robert Schuman"
+      }
     },
     {
       "annee": "2025",
-      "titre": "Sauveteur Secouriste du Travail (SST)",
-      "organisme": "Lycée Robert Schuman"
+      "titre": {
+        "fr": "Sauveteur Secouriste du Travail (SST)",
+        "en": "Workplace First Aid (SST)"
+      },
+      "organisme": {
+        "fr": "Lycée Robert Schuman",
+        "en": "Lycée Robert Schuman"
+      }
     },
     {
       "annee": "2024",
-      "titre": "Certification PIX",
-      "organisme": "Compétences numériques"
+      "titre": {
+        "fr": "Certification PIX",
+        "en": "PIX certification"
+      },
+      "organisme": {
+        "fr": "Compétences numériques",
+        "en": "Digital skills"
+      }
     }
   ],
   "langues": [
     {
-      "langue": "Français",
-      "niveau": "Langue maternelle"
+      "langue": {
+        "fr": "Français",
+        "en": "French"
+      },
+      "niveau": {
+        "fr": "Langue maternelle",
+        "en": "Native"
+      }
     },
     {
-      "langue": "Anglais",
-      "niveau": "A2"
+      "langue": {
+        "fr": "Anglais",
+        "en": "English"
+      },
+      "niveau": {
+        "fr": "A2",
+        "en": "A2"
+      }
     }
   ],
   "interets": [
-    "Modélisation 3D",
-    "Cinéma (côté technique et visuel)",
-    "Voyages",
-    "Veille sur les technologies industrielles"
+    {
+      "fr": "Modélisation 3D",
+      "en": "3D modelling"
+    },
+    {
+      "fr": "Cinéma (côté technique et visuel)",
+      "en": "Cinema (technical and visual side)"
+    },
+    {
+      "fr": "Voyages",
+      "en": "Travel"
+    },
+    {
+      "fr": "Veille sur les technologies industrielles",
+      "en": "Keeping up with industrial technologies"
+    }
   ]
 }
