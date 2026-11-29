@@ -13,11 +13,11 @@
     {
       "titre": {
         "fr": "Intégration d'un convoyeur motorisé et d'un poste de travail ergonomique pour l'équipe GLORIA",
-        "en": "Integration of a motorized conveyor and an ergonomic workstation for the GLORIA team",
-        "stale": true
+        "en": "Integration of a motorized conveyor and an ergonomic workstation for the GLORIA team"
       },
       "annee": "2026",
       "icone": "convoyeur",
+      "image": "assets/uploads/1795981166239-capture-d-ecran-2026-11-29-203902.png",
       "description": {
         "fr": "En sortie de la cellophaneuse Marden Edwards F067, les opérateurs devaient évacuer les produits de luxe avec une canne. Cela créait des gestes répétitifs, un risque de TMS et un risque de rayures sur les produits.",
         "en": "At the exit of the Marden Edwards F067 cellophane wrapping machine, operators had to clear luxury products with a hook tool. This caused repetitive strain, musculoskeletal disorder (MSD) risk and product scratching."
@@ -49,10 +49,7 @@
       "id": "p-fd4fc3",
       "entreprise": "L'Oréal",
       "experience_id": "e-fab12b",
-      "formation_id": "f-c979c4",
-      "images": [
-        "assets/uploads/1795981166239-capture-d-ecran-2026-11-29-203902.png"
-      ]
+      "formation_id": "f-c979c4"
     },
     {
       "titre": {
@@ -61,6 +58,7 @@
       },
       "annee": "2024",
       "icone": "outil",
+      "image": "",
       "description": {
         "fr": "Sur les lignes d'échantillons, des caméras de contrôle qualité vérifient la présence du flacon dans l'étui et l'état de l'étui, puis écartent les produits non conformes. Les programmes étaient nommés de façon désordonnée et différaient d'une ligne à l'autre, et le choix du bon programme demandait souvent l'aide d'un technicien.",
         "en": "On the sample lines, quality control cameras verify that the vial is present in the case and check the condition of the case, then reject non-conforming products. The programs were named haphazardly and differed from one line to another, and selecting the correct program often required the assistance of a technician."
@@ -92,8 +90,7 @@
       "id": "p-c7e998",
       "entreprise": "L'Oréal",
       "experience_id": "e-fab12b",
-      "formation_id": "f-c979c4",
-      "images": []
+      "formation_id": "f-c979c4"
     }
   ]
 }
