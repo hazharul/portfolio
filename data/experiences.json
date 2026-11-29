@@ -143,9 +143,8 @@
     },
     {
       "poste": {
-        "fr": "Agent saisonnier",
-        "en": "Seasonal agent",
-        "auto": true
+        "fr": "Agent Saisonier : Assistant Activities Coordinator",
+        "en": "Seasonal Employee: Assistant Activities Coordinator"
       },
       "entreprise": {
         "fr": "Médiathèque de Villepinte",
@@ -155,13 +154,11 @@
       "missions": [
         {
           "fr": "Accueil et orientation des usagers, gestion des inscriptions",
-          "en": "Reception and orientation of users, management of registrations",
-          "auto": true
+          "en": "User reception and orientation, registration management"
         },
         {
           "fr": "Organisation des ouvrages : tri, classement et mise en rayon",
-          "en": "Organization of works: sorting, classification and shelving",
-          "auto": true
+          "en": "Organizing Books: Sorting, Categorizing, and Shelving"
         }
       ],
       "debut": {
