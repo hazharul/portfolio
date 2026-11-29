@@ -363,3 +363,20 @@ footer{padding:28px 0}
 .mini-y{font-style:normal;font-size:.75rem;font-weight:700;color:var(--muted)}
 .mini-right p:first-child{margin-top:0}
 @media (max-width:700px){.mini-proj{grid-template-columns:1fr}}
+
+/* Projets dans une expérience : année + titre (lien vers la fiche du projet) */
+.acc-projs{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.acc-projs-h{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.acc-projs-h svg{width:14px;height:14px}
+a.mini-proj{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border:0;border-radius:8px;color:var(--text);text-decoration:none}
+a.mini-proj:hover{background:var(--accent-soft)}
+a.mini-proj .mini-y{font-style:normal;font-weight:700;font-size:.8rem;color:var(--muted)}
+a.mini-proj .mini-k{font-size:.92rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);margin:0}
+a.mini-proj .mini-go{color:var(--accent);font-weight:700}
+/* Section Projets : fiche dépliable avec photo */
+#projets .acc-item{scroll-margin-top:70px}
+.proj-inner.has-img{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:18px;align-items:start}
+.proj-photo{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.proj-photo img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
+.proj-txt .bul{margin-top:8px}
+@media (max-width:760px){.proj-inner.has-img{grid-template-columns:1fr}}

@@ -25,14 +25,14 @@
       cv: 'Télécharger mon CV', me: 'Me contacter', langues: 'Langues', interets: "Centres d'intérêt", login: 'Se connecter',
       photo: 'Photo de', switchTo: 'Switch to English', current: 'En cours', apprentissage: 'Apprentissage', obtenu: 'Obtenu',
       looking: 'Ce que je recherche', poste: 'Recherche', duree: 'Durée', rythme: 'Rythme', domaines: 'Domaines', zone: 'Zone',
-      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en', openRole: 'Cliquez sur une expérience pour voir les projets menés', openEdu: 'Cliquez sur une formation pour voir le détail', linksCount: 'Éléments liés'
+      result: 'Résultat', during: 'Dans le cadre de :', linkedExp: 'Expérience associée :', projectsLinked: 'Projets :', certsLinked: 'Certifications :', validUntil: 'Valable jusqu’en', openRole: 'Cliquez sur une expérience pour voir les projets menés', openEdu: 'Cliquez sur une formation pour voir le détail', openProj: 'Cliquez sur un projet pour voir le détail', linksCount: 'Éléments liés'
     },
     en: {
       parcours: 'Experience', projets: 'Projects', competences: 'Skills', formations: 'Education', contact: 'Contact',
       cv: 'Download my CV', me: 'Contact me', langues: 'Languages', interets: 'Interests', login: 'Sign in',
       photo: 'Photo of', switchTo: 'Passer en français', current: 'Current', apprentissage: 'Apprenticeship', obtenu: 'Completed',
       looking: "What I'm looking for", poste: 'Looking for', duree: 'Duration', rythme: 'Schedule', domaines: 'Fields', zone: 'Location',
-      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until', openRole: 'Select a role to see the projects behind it', openEdu: 'Select a programme to see the details', linksCount: 'Linked items'
+      result: 'Result', during: 'Part of:', linkedExp: 'Related experience:', projectsLinked: 'Projects:', certsLinked: 'Certifications:', validUntil: 'Valid until', openRole: 'Select a role to see the projects behind it', openEdu: 'Select a programme to see the details', openProj: 'Select a project to see the details', linksCount: 'Linked items'
     }
   };
   const t = k => UI[lang][k] || UI.fr[k] || k;
@@ -143,7 +143,8 @@
     for (const e of shown((D.experiences || {}).items)) push(expsByForm, e.formation_id, e);
     const byYearDesc = (a, b) => (parseInt(b.annee, 10) || 0) - (parseInt(a.annee, 10) || 0);
     for (const p of shown((D.projets || {}).items).sort(byYearDesc)) { push(projsByForm, p.formation_id, p); push(projsByExp, p.experience_id, p); }
-    const projA = p => `<a href="#${expsById[p.experience_id] ? 'experiences' : 'projets'}">${esc(tr(p.titre))}</a>`;
+    const projHref = p => '#proj-' + (p.id || '');
+    const projA = p => `<a href="${projHref(p)}" data-proj="${esc(p.id || '')}">${esc(tr(p.titre))}${p.annee ? ` (${esc(p.annee)})` : ''}</a>`;
     const certsValid = C.sortRecent(shown((D.certifications || {}).items).filter(c => !C.isExpired(c.expiration)), 'date', 'date');
     const certsByForm = {}, certsByExp = {};
     for (const c of certsValid) { push(certsByForm, c.formation_id, c); push(certsByExp, c.experience_id, c); }
@@ -191,15 +192,12 @@
             </button>
             <div class="acc-body" id="${pid}"><div class="acc-inner">
               ${bullets(e.missions)}
-              ${projs.length ? `<div class="acc-projs">${projs.map(p => {
-                const txt = tr(p.description) || list(p.points).map(tr).filter(Boolean).join(' · ');
-                return `<div class="mini-proj">
-                  <div class="mini-left"><span class="mini-ic">${svg(ICONS[p.icone] || ICONS.engrenage)}</span>
-                    <span class="mini-k">${esc(tr(p.titre))}</span>${p.annee ? `<em class="mini-y">${esc(p.annee)}</em>` : ''}</div>
-                  <div class="mini-right">${txt ? `<p>${esc(txt)}</p>` : ''}
-                    ${tr(p.resultat) ? `<p class="mini-res">${svg(ICONS.check)}${esc(tr(p.resultat))}</p>` : ''}</div>
-                </div>`;
-              }).join('')}</div>` : ''}
+              ${projs.length ? `<div class="acc-projs"><span class="acc-projs-h">${svg(ICONS.tool)}${t('projectsLinked').replace(' :', '').replace(':', '')}</span>${projs.map(p => `
+                <a class="mini-proj" href="${projHref(p)}" data-proj="${esc(p.id || '')}">
+                  ${p.annee ? `<em class="mini-y">${esc(p.annee)}</em>` : '<em class="mini-y">—</em>'}
+                  <span class="mini-k">${esc(tr(p.titre))}</span>
+                  <span class="mini-go" aria-hidden="true">→</span>
+                </a>`).join('')}</div>` : ''}
               ${linkLine('cap', t('during'), fo ? [`<a href="#formations">${esc(tr(fo.diplome))}</a>`] : [])}
               ${linkLine('award', t('certsLinked'), certs.map(certA))}
             </div></div>
@@ -208,23 +206,33 @@
       } },
       projets: { nav: 'projets', html: () => {
         const s = D.projets || {};
-        const items = shown(s.items).filter(p => !expsById[p.experience_id]).sort(byYearDesc);
+        const items = shown(s.items).sort(byYearDesc);
         if (!items.length) return '';
-        return head(s, t('projets')) + `<div class="proj-list">${items.map(p => `
-          <article class="card project">
-            ${p.image ? `<img class="proj-img" src="${esc(url(p.image))}" alt="">` : ''}
-            <div class="proj-h">${p.image ? '' : `<div class="icon">${svg(ICONS[p.icone] || ICONS.engrenage)}</div>`}
-              <div><h3>${esc(tr(p.titre))}</h3>${p.annee ? `<span class="year">${esc(p.annee)}</span>` : ''}</div></div>
-            ${tr(p.description) ? `<p class="ctx">${esc(tr(p.description))}</p>` : ''}
-            ${bullets(p.points)}
-            ${(() => {
-              const tags = [p.entreprise && `<span class="ptag">${svg(ICONS.usine)}${esc(p.entreprise)}</span>`,
-                expsById[p.experience_id] && `<a class="ptag" href="#experiences">${svg(ICONS.case)}${esc(tr(expsById[p.experience_id].poste))}</a>`,
-                formsById[p.formation_id] && `<a class="ptag" href="#formations">${svg(ICONS.cap)}${esc(tr(formsById[p.formation_id].diplome))}</a>`].filter(Boolean);
-              return tags.length ? `<div class="ptags">${tags.join('')}</div>` : '';
-            })()}
-            ${tr(p.resultat) ? `<div class="result">${svg(ICONS.check)}<span><b>${t('result')} :</b> ${esc(tr(p.resultat))}</span></div>` : ''}
-          </article>`).join('')}</div>`;
+        return head(s, t('projets')) + `<p class="acc-hint">${t('openProj')}</p><div class="acc">${items.map((p, i) => {
+          const tags = [p.entreprise && `<span class="ptag">${svg(ICONS.usine)}${esc(p.entreprise)}</span>`,
+            expsById[p.experience_id] && `<a class="ptag" href="#experiences">${svg(ICONS.case)}${esc(tr(expsById[p.experience_id].poste))}</a>`,
+            formsById[p.formation_id] && `<a class="ptag" href="#formations">${svg(ICONS.cap)}${esc(tr(formsById[p.formation_id].diplome))}</a>`].filter(Boolean).join('');
+          const open = i === 0;
+          const pid = 'proj-' + (p.id || i);
+          return `<article class="acc-item${open ? ' open' : ''}" id="${pid}">
+            <button class="acc-head" type="button" aria-expanded="${open}" aria-controls="${pid}-b">
+              <span class="logo edu">${svg(ICONS[p.icone] || ICONS.engrenage)}</span>
+              <span class="acc-title"><b>${esc(tr(p.titre))}</b>
+                <small>${esc([p.entreprise, expsById[p.experience_id] ? tr(expsById[p.experience_id].poste) : ''].filter(Boolean).join(' · '))}</small></span>
+              <span class="acc-meta">${p.annee ? `<span class="date">${svg(ICONS.cal)}${esc(p.annee)}</span>` : ''}${p.image ? `<span class="acc-count" title="Photo">📷</span>` : ''}</span>
+              <span class="acc-sign" aria-hidden="true"></span>
+            </button>
+            <div class="acc-body" id="${pid}-b"><div class="acc-inner proj-inner${p.image ? ' has-img' : ''}">
+              ${p.image ? `<a class="proj-photo" href="${esc(url(p.image))}" target="_blank" rel="noopener"><img src="${esc(url(p.image))}" alt="${esc(tr(p.titre))}" loading="lazy"></a>` : ''}
+              <div class="proj-txt">
+                ${tr(p.description) ? `<p class="ctx" style="margin-top:0">${esc(tr(p.description))}</p>` : ''}
+                ${bullets(p.points)}
+                ${tr(p.resultat) ? `<div class="result">${svg(ICONS.check)}<span><b>${t('result')} :</b> ${esc(tr(p.resultat))}</span></div>` : ''}
+                ${tags ? `<div class="ptags">${tags}</div>` : ''}
+              </div>
+            </div></div>
+          </article>`;
+        }).join('')}</div>`;
       } },
       competences: { nav: 'competences', html: () => {
         const s = D.competences || {};
@@ -330,6 +338,18 @@
   render();
 
   document.addEventListener('click', e => {
+    const link = e.target.closest('a[data-proj]');
+    if (link) {
+      const item = document.getElementById('proj-' + link.dataset.proj);
+      if (item) {
+        e.preventDefault();
+        item.classList.add('open');
+        item.querySelector('.acc-head')?.setAttribute('aria-expanded', 'true');
+        item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', '#proj-' + link.dataset.proj);
+      }
+      return;
+    }
     const btn = e.target.closest('.acc-head');
     if (!btn) return;
     const item = btn.closest('.acc-item');
