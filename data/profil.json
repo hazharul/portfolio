@@ -40,21 +40,20 @@
   "recherche": {
     "afficher": true,
     "poste": {
-      "fr": "Stage – Ingénieur Génie Industriel",
-      "en": "Internship – Industrial Engineering Engineer",
-      "auto": true
+      "fr": "Stage à l'étranger – Génie industriel (formation d'ingénieur en apprentissage)",
+      "en": "Internship Abroad – Industrial Engineering (Engineering Apprenticeship Program)"
     },
     "duree": {
       "fr": "3 mois",
       "en": "3 months"
     },
     "rythme": {
-      "fr": "",
-      "en": ""
+      "fr": "Stage à temps plein de 3 mois",
+      "en": "3-month full-time internship"
     },
     "domaines": {
-      "fr": "Maintenance, amélioration continue, supply chain, production",
-      "en": "Maintenance, continuous improvement, supply chain, production",
+      "fr": "",
+      "en": "",
       "auto": true
     },
     "zone": {
