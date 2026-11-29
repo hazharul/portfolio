@@ -1,13 +1,11 @@
 {
   "titre": {
     "fr": "Certifications & formations complémentaires",
-    "en": "Additional certifications & training",
-    "auto": true
+    "en": "Certifications & Additional Training"
   },
   "sous_titre": {
     "fr": "Habilitations et formations suivies en parallèle du parcours.",
-    "en": "Certifications and training followed alongside the course.",
-    "auto": true
+    "en": "Certifications and training courses completed alongside the program."
   },
   "items": [
     {
