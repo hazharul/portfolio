@@ -15,8 +15,8 @@
         "auto": true
       },
       "organisme": {
-        "fr": "HAVA 3D Academy (L'Oréal)",
-        "en": "HAVA 3D Academy (L’Oreal)",
+        "fr": "HAVA 3D Academy",
+        "en": "HAVA 3D Academy",
         "auto": true
       },
       "date": {
@@ -39,13 +39,11 @@
     {
       "titre": {
         "fr": "Sauveteur Secouriste du Travail (SST)",
-        "en": "Workplace First Aider (SST)",
-        "auto": true
+        "en": "Workplace First Aid Responder (SST)"
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Robert Schuman High School",
-        "auto": true
+        "en": "High School : Robert Schuman"
       },
       "date": {
         "mois": 11,
@@ -67,13 +65,11 @@
     {
       "titre": {
         "fr": "Habilitation électrique BR – B1V – B2 – B2V",
-        "en": "Electrical authorization BR – B1V – B2 – B2V",
-        "auto": true
+        "en": "Electrical Certification BR – B1V – B2 – B2V"
       },
       "organisme": {
         "fr": "Lycée Robert Schuman",
-        "en": "Robert Schuman High School",
-        "auto": true
+        "en": "High School : Robert Schuman"
       },
       "date": {
         "mois": "",
@@ -99,9 +95,9 @@
         "auto": true
       },
       "organisme": {
-        "fr": "Compétences numériques",
-        "en": "Digital skills",
-        "auto": true
+        "fr": "Certification compétences numériques",
+        "en": "Digital Skills Certification",
+        "stale": true
       },
       "date": {
         "mois": 3,
@@ -151,13 +147,11 @@
   "interets": [
     {
       "fr": "Modélisation 3D",
-      "en": "3D modeling",
-      "auto": true
+      "en": "3D Modeling"
     },
     {
       "fr": "Cinéma (côté technique et visuel)",
-      "en": "Cinema (technical and visual side)",
-      "auto": true
+      "en": "Film (technical and visual aspects)"
     },
     {
       "fr": "Voyages",
@@ -166,8 +160,7 @@
     },
     {
       "fr": "Veille sur les technologies industrielles",
-      "en": "Monitoring of industrial technologies",
-      "auto": true
+      "en": "Industrial Technology Monitoring"
     }
   ]
 }
