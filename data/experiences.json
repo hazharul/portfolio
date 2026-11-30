@@ -12,8 +12,8 @@
   "items": [
     {
       "poste": {
-        "fr": "Apprenti ingénieur en maintenance industriel",
-        "en": "Apprentice industrial maintenance engineer",
+        "fr": "Apprenti ingénieur en maintenance",
+        "en": "Apprentice maintenance engineer",
         "auto": true
       },
       "entreprise": {
